@@ -1,0 +1,15 @@
+{
+  "name": "@ave/memo",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@ave/typescript-config": "workspace:*",
+    "bun-types": "latest"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ave",
+  "version": "0.0.1",
+  "private": true,
+  "description": "AVE — Avatar Virtual Engine. Context control layer.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "test": "turbo test",
+    "lint": "turbo lint",
+    "clean": "turbo clean",
+    "ave": "bun run packages/ave/src/index.ts"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0"
+  }
+}

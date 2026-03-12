@@ -1,0 +1,21 @@
+{
+  "name": "@ave/see",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo 'see: no build yet'",
+    "dev": "bun run src/index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "solid-js": "^1.8.0",
+    "@ave/pmdx": "workspace:*",
+    "@ave/memo": "workspace:*"
+  },
+  "devDependencies": {
+    "@ave/typescript-config": "workspace:*",
+    "bun-types": "latest",
+    "tailwindcss": "^3.4.0"
+  }
+}

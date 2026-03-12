@@ -1,0 +1,24 @@
+{
+  "name": "@ave/cli",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "bin": {
+    "ave": "src/index.ts"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "dev": "bun run src/index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "@ave/memo": "workspace:*",
+    "@ave/avatar": "workspace:*"
+  },
+  "devDependencies": {
+    "@ave/typescript-config": "workspace:*",
+    "bun-types": "latest"
+  }
+}

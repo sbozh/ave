@@ -1,0 +1,7 @@
+{
+  "extends": "@ave/typescript-config/solidjs.json",
+  "compilerOptions": {
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.turbo/
+bun.lock
+
+# AVE runtime
+.ave/memo.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+.env.*.local

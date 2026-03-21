@@ -1,15 +1,15 @@
 import { onCleanup, onMount } from "solid-js";
-import { prevSwipe, nextSwipe } from "../state/session";
+import { prevAct, nextAct } from "../state/session";
 
 export function useGlobalKeys() {
   function onKeyDown(e: KeyboardEvent) {
     if (!e.shiftKey) return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
-      prevSwipe();
+      prevAct();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      nextSwipe();
+      nextAct();
     }
   }
 

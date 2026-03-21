@@ -1,30 +1,38 @@
-import { createSignal, For, onMount, Show, type JSX } from "solid-js";
-import { session, submitAnswer } from "../state/session";
+import { createMemo, createSignal, For, onMount, Show, type JSX } from "solid-js";
+import { session, selectCommand, advanceAct } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogueCard } from "./DialogueCard";
 
 const OPTIONS = [
   { label: "ave claude",   subtitle: "Load governance. Begin session." },
   { label: "ave oKtavian", subtitle: "Address the Emperor directly." },
-  { label: "ave cowork",   subtitle: "Bootstrap context. Ready the empire." },
+  { label: "ave Apollo",   subtitle: "Specialist guide — knows all rules, context, and how to use the empire." },
 ];
 const FREE = { label: "", subtitle: "", free: true };
 const ALL  = [...OPTIONS, FREE];
 
 export function CardsScreen(): JSX.Element {
-  const [selected, setSelected] = createSignal<string | null>(null);
-  const [executed, setExecuted] = createSignal(false);
+  const [executing, setExecuting] = createSignal(false);
+  const executed = createMemo(() => !!session.command);
   const cardRefs: HTMLDivElement[] = [];
+  let arrowRef: HTMLDivElement | undefined;
 
   onMount(() => {
-    if (session.currentSwipe >= 1)
-      setTimeout(() => cardRefs[0]?.focus(), TRANSITION.focusDeferMs);
+    if (session.currentAct >= 1) {
+      setTimeout(
+        () => (session.command ? arrowRef : cardRefs[0])?.focus(),
+        TRANSITION.focusDeferMs
+      );
+    }
   });
 
   function handleSelect(value: string) {
-    submitAnswer(value);
-    setSelected(value);
-    setTimeout(() => setExecuted(true), TRANSITION.cardSelectMs);
+    setExecuting(true);
+    setTimeout(() => {
+      selectCommand(value);
+      setExecuting(false);
+      setTimeout(() => arrowRef?.focus(), 80);
+    }, TRANSITION.cardSelectMs);
   }
 
   function handleKeyDown(e: KeyboardEvent, index: number) {
@@ -41,7 +49,7 @@ export function CardsScreen(): JSX.Element {
   }
 
   return (
-    <div class="screen-enter flex-1 relative z-10 w-full max-w-lg flex flex-col h-full">
+    <div class="flex-1 relative z-10 w-full max-w-lg flex flex-col h-full">
 
       {/* Top — name */}
       <div class="pt-10 flex flex-col items-center">
@@ -56,10 +64,28 @@ export function CardsScreen(): JSX.Element {
         <Show
           when={!executed()}
           fallback={
-            <div class="flex flex-col items-center gap-3 py-6"
-                 style="animation: fade-up 0.3s ease both">
-              <p class="font-cinzel text-gold tracking-widest text-sm">{selected()}</p>
-              <p class="font-body text-xs text-muted italic">executing...</p>
+            <div class="flex flex-col gap-2">
+              {/* Executed confirmation */}
+              <div class="px-5 py-3 flex flex-col gap-1">
+                <span class="font-cinzel text-sm text-gold tracking-widest">{session.command}</span>
+                <span class="font-body text-xs text-muted italic">recorded to memo.</span>
+              </div>
+
+              {/* Arrow-down card — advance to chat record */}
+              <div
+                ref={el => { arrowRef = el; }}
+                tabIndex={0}
+                class="card px-5 py-4 focus:outline-none flex items-center justify-between"
+                onClick={advanceAct}
+                onKeyDown={e => { if (e.key === "Enter") advanceAct(); }}
+                style="animation: fade-up 0.35s ease"
+              >
+                <div class="flex items-baseline gap-4">
+                  <span class="font-cinzel text-sm text-gold tracking-widest">Session record</span>
+                  <span class="font-body text-xs text-muted">view memo ↓</span>
+                </div>
+                <span class="font-cinzel text-gold/50 text-base leading-none">↓</span>
+              </div>
             </div>
           }
         >
@@ -69,7 +95,7 @@ export function CardsScreen(): JSX.Element {
                 label={card.label}
                 subtitle={card.subtitle}
                 index={i() + 1}
-                selected={selected() === card.label}
+                selected={false}
                 onSelect={handleSelect}
                 onKeyDown={e => handleKeyDown(e, i())}
                 ref={el => { cardRefs[i()] = el; }}

@@ -1,11 +1,12 @@
 import { Show, type JSX } from "solid-js";
-import { session, prevSwipe, nextSwipe } from "./state/session";
+import { session, prevAct, nextAct } from "./state/session";
 import { useGlobalKeys } from "./hooks/useGlobalKeys";
 import { useCarousel } from "./hooks/useCarousel";
 import { Atmosphere } from "./components/Atmosphere";
 import { PhaseBar } from "./components/PhaseBar";
 import { GreetingScreen } from "./components/GreetingScreen";
 import { CardsScreen } from "./components/CardsScreen";
+import { ChatScreen } from "./components/ChatScreen";
 
 const PHASE_STEPS = 6;
 
@@ -25,10 +26,17 @@ export function App(): JSX.Element {
           <GreetingScreen />
         </div>
 
-        <Show when={session.maxSwipe >= 1}>
+        <Show when={session.maxAct >= 1}>
           <div class="carousel-slide px-4">
             <PhaseBar step={2} total={PHASE_STEPS} />
             <CardsScreen />
+          </div>
+        </Show>
+
+        <Show when={session.maxAct >= 2}>
+          <div class="carousel-slide px-4">
+            <PhaseBar step={3} total={PHASE_STEPS} />
+            <ChatScreen />
           </div>
         </Show>
 

@@ -1,4 +1,4 @@
-import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { batch, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { DialogueCard } from "./DialogueCard";
 
 export interface ScriptLine {
@@ -8,7 +8,8 @@ export interface ScriptLine {
 
 interface Props {
   script: ScriptLine[];
-  onComplete: () => void;
+  triggerScript?: ScriptLine[]; // lines that type out when free card is focused
+  onComplete: (freeText?: string) => void;
 }
 
 const BASE_MS   = 58;
@@ -24,14 +25,14 @@ function charDelay(ch: string): number {
 }
 
 export function DialogScene(props: Props): JSX.Element {
-  const [typedChars, setTypedChars] = createSignal<number[]>(
-    props.script.map(() => 0)
-  );
+  const [allLines, setAllLines]       = createSignal<ScriptLine[]>([...props.script]);
+  const [typedChars, setTypedChars]   = createSignal<number[]>(props.script.map(() => 0));
   const [activeLines, setActiveLines] = createSignal(0);
-  const [phase, setPhase]             = createSignal<"typing" | "waiting" | "done">("typing");
+  const [phase, setPhase]             = createSignal<"typing" | "waiting" | "trigger-typing" | "done">("typing");
   const [countdown, setCountdown]     = createSignal(CONTINUE_SEC);
 
-  let stopped     = false;
+  let stopped      = false;
+  let triggerFired = false;
   let countInterval: ReturnType<typeof setInterval> | undefined;
   let cardEl: HTMLDivElement | undefined;
   let freeCardEl: HTMLDivElement | undefined;
@@ -47,10 +48,10 @@ export function DialogScene(props: Props): JSX.Element {
     pending.length = 0;
   }
 
-  function proceed(): void {
+  function proceed(freeText?: string): void {
     clearInterval(countInterval);
     setPhase("done");
-    props.onComplete();
+    props.onComplete(freeText);
   }
 
   function startCountdown(): void {
@@ -71,7 +72,6 @@ export function DialogScene(props: Props): JSX.Element {
   function startWaiting(): void {
     setPhase("waiting");
     setCountdown(CONTINUE_SEC);
-    // auto-focus triggers onFocusIn which starts the countdown
     after(() => cardEl?.focus(), 150);
   }
 
@@ -82,13 +82,14 @@ export function DialogScene(props: Props): JSX.Element {
       next[lineIdx] = charIdx + 1;
       return next;
     });
-    const text = props.script[lineIdx].text;
+    const text = allLines()[lineIdx].text;
     if (charIdx + 1 < text.length) {
       after(() => typeNext(lineIdx, charIdx + 1), charDelay(text[charIdx]));
-    } else if (lineIdx + 1 < props.script.length) {
+    } else if (lineIdx + 1 < allLines().length) {
       after(() => beginLine(lineIdx + 1), MSG_GAP_MS);
     } else {
-      startWaiting();
+      if (phase() === "typing") startWaiting();
+      else setPhase("waiting"); // trigger-typing complete → back to waiting
     }
   }
 
@@ -98,11 +99,24 @@ export function DialogScene(props: Props): JSX.Element {
     typeNext(lineIdx, 0);
   }
 
+  function fireTrigger(): void {
+    if (triggerFired || !props.triggerScript?.length || phase() !== "waiting" || stopped) return;
+    triggerFired = true;
+    const trigger = props.triggerScript;
+    const startIdx = props.script.length;
+    batch(() => {
+      setAllLines(prev => [...prev, ...trigger]);
+      setTypedChars(prev => [...prev, ...trigger.map(() => 0)]);
+      setPhase("trigger-typing");
+    });
+    after(() => beginLine(startIdx), 500);
+  }
+
   function reveal(): void {
     if (phase() !== "typing") return;
     stopTyping();
-    setTypedChars(props.script.map(l => l.text.length));
-    setActiveLines(props.script.length);
+    setTypedChars(allLines().map(l => l.text.length));
+    setActiveLines(allLines().length);
     startWaiting();
   }
 
@@ -124,30 +138,62 @@ export function DialogScene(props: Props): JSX.Element {
     stopTyping();
   });
 
-  const lineClass = (speaker: string) =>
-    speaker === "user"
-      ? "font-body text-base italic text-parchment tracking-wide"
-      : "font-cinzel text-xl text-gold tracking-widest";
+  const isCursorLine = (i: number) =>
+    i === activeLines() - 1 && (phase() === "typing" || phase() === "trigger-typing");
 
   return (
-    <div class="flex flex-col items-center gap-5 w-full">
-      <For each={props.script}>
+    <div class="flex flex-col gap-5 w-full">
+      <For each={allLines()}>
         {(line, i) => (
           <Show when={i() < activeLines()}>
-            <p
-              class={lineClass(line.speaker)}
-              style="animation: fade-up 0.4s ease both"
-            >
-              {line.text.slice(0, typedChars()[i()])}
-              <Show when={i() === activeLines() - 1 && phase() === "typing"}>
-                <span class="cursor-blink" aria-hidden="true">|</span>
-              </Show>
-            </p>
+            {/* Divider between messages */}
+            <Show when={i() > 0}>
+              <div class="flex items-center gap-3 w-full"
+                   style="animation: fade-up 0.3s ease both">
+                <div class="h-px flex-1" style="background: rgba(201,168,76,0.1)" />
+                <span class="font-cinzel text-[7px] tracking-[0.6em]"
+                      style="color: rgba(201,168,76,0.2)">✦</span>
+                <div class="h-px flex-1" style="background: rgba(201,168,76,0.1)" />
+              </div>
+            </Show>
+
+            {/* Ave — left, proclamation style */}
+            <Show when={line.speaker === "ave"}>
+              <div class="flex flex-col items-start gap-2 w-full"
+                   style="animation: fade-up 0.45s ease both">
+                <div class="flex items-center gap-2">
+                  <span class="font-cinzel text-[8px] tracking-[0.5em] uppercase"
+                        style="color: rgba(201,168,76,0.4)">Ave</span>
+                  <div class="h-px w-10" style="background: rgba(201,168,76,0.2)" />
+                </div>
+                <p class="font-cinzel text-base text-gold tracking-wide leading-relaxed pl-0.5">
+                  {line.text.slice(0, typedChars()[i()])}
+                  <Show when={isCursorLine(i())}>
+                    <span class="cursor-blink" aria-hidden="true">|</span>
+                  </Show>
+                </p>
+              </div>
+            </Show>
+
+            {/* User — right, humble response */}
+            <Show when={line.speaker === "user"}>
+              <div class="flex flex-col items-end gap-2 w-full"
+                   style="animation: fade-up 0.45s ease both">
+                <div class="h-px w-10" style="background: rgba(232,220,190,0.15)" />
+                <p class="font-body text-sm italic tracking-wide text-right pr-0.5"
+                   style="color: rgba(232,220,190,0.6)">
+                  {line.text.slice(0, typedChars()[i()])}
+                  <Show when={isCursorLine(i())}>
+                    <span class="cursor-blink" aria-hidden="true">|</span>
+                  </Show>
+                </p>
+              </div>
+            </Show>
           </Show>
         )}
       </For>
 
-      {/* Skip — visible while typing */}
+      {/* Skip — visible while typing initial script */}
       <Show when={phase() === "typing"}>
         <div class="absolute bottom-8 left-0 right-0 flex justify-center"
              style="animation: fade-up 0.3s ease 0.6s both; opacity: 0">
@@ -164,13 +210,13 @@ export function DialogScene(props: Props): JSX.Element {
         </div>
       </Show>
 
-      {/* Continue + free cards — visible after scene ends */}
-      <Show when={phase() === "waiting"}>
+      {/* Continue + free — visible in waiting and while trigger types */}
+      <Show when={phase() === "waiting" || phase() === "trigger-typing"}>
         <div
           class="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-2"
           style="animation: fade-up 0.35s ease both"
         >
-          {/* Continue — countdown runs only while this card is focused */}
+          {/* Continue — countdown runs only while focused */}
           <div
             class="w-full max-w-[260px]"
             onFocusIn={startCountdown}
@@ -182,7 +228,7 @@ export function DialogScene(props: Props): JSX.Element {
               index={1}
               selected={false}
               ref={el => { cardEl = el; }}
-              onSelect={proceed}
+              onSelect={() => proceed()}
               onKeyDown={e => {
                 if (e.key === "Enter") { proceed(); return; }
                 if (e.key === "ArrowDown") { e.preventDefault(); freeCardEl?.focus(); }
@@ -190,8 +236,8 @@ export function DialogScene(props: Props): JSX.Element {
             />
           </div>
 
-          {/* Speak freely — focusing here stops the countdown */}
-          <div class="w-full max-w-[260px]">
+          {/* Speak freely — focusing stops countdown, triggers Ave response */}
+          <div class="w-full max-w-[260px]" onFocusIn={fireTrigger}>
             <DialogueCard
               label=""
               subtitle=""
@@ -199,7 +245,7 @@ export function DialogScene(props: Props): JSX.Element {
               selected={false}
               free
               ref={el => { freeCardEl = el; }}
-              onSelect={proceed}
+              onSelect={v => proceed(v)}
               onKeyDown={e => {
                 if (e.key === "ArrowUp") { e.preventDefault(); cardEl?.focus(); }
               }}

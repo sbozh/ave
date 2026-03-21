@@ -1,7 +1,7 @@
 import { createEffect, onCleanup, onMount } from "solid-js";
 import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
-import { session, setSwipe, prevSwipe, nextSwipe } from "../state/session";
+import { session, setAct, prevAct, nextAct } from "../state/session";
 
 export function useEmblaSwipe(getRoot: () => HTMLElement | undefined) {
   let embla: EmblaCarouselType | undefined;
@@ -16,20 +16,20 @@ export function useEmblaSwipe(getRoot: () => HTMLElement | undefined) {
         axis:       "y",
         loop:       false,
         dragFree:   false,
-        startIndex: session.currentSwipe,
+        startIndex: session.currentAct,
       },
       [WheelGesturesPlugin({ forceWheelAxis: "y", wheelDraggingClass: "" })]
     );
 
-    // Sync embla → session (direct, no maxSwipe gate)
+    // Sync embla → session (direct, no maxAct gate)
     embla.on("select", () => {
-      setSwipe(embla!.selectedScrollSnap());
+      setAct(embla!.selectedScrollSnap());
     });
   });
 
   // Sync session → embla reactively (keyboard / button / confirmName)
   createEffect(() => {
-    const target = session.currentSwipe;
+    const target = session.currentAct;
     if (embla && embla.selectedScrollSnap() !== target) {
       embla.scrollTo(target);
     }

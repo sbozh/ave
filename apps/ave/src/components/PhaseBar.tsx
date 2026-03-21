@@ -1,5 +1,5 @@
 import { type JSX } from "solid-js";
-import { prevSwipe, nextSwipe } from "../state/session";
+import { prevAct, nextAct } from "../state/session";
 
 interface Props {
   step: number;
@@ -13,10 +13,10 @@ export function PhaseBar(props: Props): JSX.Element {
         Phase I &nbsp;·&nbsp; {props.step} / {props.total}
       </span>
       <div class="flex items-center gap-2">
-        <button class="swipe-btn" onClick={prevSwipe} title="Shift + ↑">
+        <button class="swipe-btn" onClick={prevAct} title="Shift + ↑">
           <kbd>⇧</kbd><kbd>↑</kbd>
         </button>
-        <button class="swipe-btn" onClick={nextSwipe} title="Shift + ↓">
+        <button class="swipe-btn" onClick={nextAct} title="Shift + ↓">
           <kbd>⇧</kbd><kbd>↓</kbd>
         </button>
       </div>

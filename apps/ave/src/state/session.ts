@@ -6,17 +6,19 @@ export interface Message {
 }
 
 export interface SessionState {
-  name:         string;
-  messages:     Message[];
-  currentSwipe: number;
-  maxSwipe:     number;
+  name:       string;
+  messages:   Message[];
+  currentAct: number;
+  maxAct:     number;
+  command:    string | null; // selection made in act 1
 }
 
 const [session, setSession] = createStore<SessionState>({
-  name:         "",
-  messages:     [],
-  currentSwipe: 0,
-  maxSwipe:     0,
+  name:       "",
+  messages:   [],
+  currentAct: 0,
+  maxAct:     0,
+  command:    null,
 });
 
 export { session };
@@ -24,32 +26,37 @@ export { session };
 export function confirmName(name: string) {
   setSession("name", name);
   setSession("messages", msgs => [...msgs, { role: "system", content: `Session opened for ${name}.` }]);
-  setSession({ currentSwipe: 1, maxSwipe: 1 });
+  setSession({ currentAct: 1, maxAct: 1 });
 }
 
 export function submitAnswer(content: string) {
   setSession("messages", msgs => [...msgs, { role: "user", content }]);
 }
 
-export function advanceSwipe() {
+export function selectCommand(value: string) {
+  setSession("command", value);
+  submitAnswer(value);
+}
+
+export function advanceAct() {
   setSession(s => ({
-    currentSwipe: s.currentSwipe + 1,
-    maxSwipe:     Math.max(s.maxSwipe, s.currentSwipe + 1),
+    currentAct: s.currentAct + 1,
+    maxAct:     Math.max(s.maxAct, s.currentAct + 1),
   }));
 }
 
-export function prevSwipe() {
-  setSession("currentSwipe", s => Math.max(0, s - 1));
+export function prevAct() {
+  setSession("currentAct", s => Math.max(0, s - 1));
 }
 
-export function nextSwipe() {
-  setSession("currentSwipe", s => Math.min(session.maxSwipe, s + 1));
+export function nextAct() {
+  setSession("currentAct", s => Math.min(session.maxAct, s + 1));
 }
 
-/** Set swipe index directly — used by scroll/carousel, no maxSwipe gate */
-export function setSwipe(index: number) {
+/** Set act index directly — used by scroll/carousel, no maxAct gate */
+export function setAct(index: number) {
   setSession(s => ({
-    currentSwipe: index,
-    maxSwipe:     Math.max(s.maxSwipe, index),
+    currentAct: index,
+    maxAct:     Math.max(s.maxAct, index),
   }));
 }

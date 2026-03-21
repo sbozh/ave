@@ -1,8 +1,11 @@
 import { createStore } from "solid-js/store";
 
+export type MessageRole = "user" | "ave" | "event";
+
 export interface Message {
-  role:    "user" | "system";
+  role:    MessageRole;
   content: string;
+  act:     number;
 }
 
 export interface SessionState {
@@ -10,7 +13,20 @@ export interface SessionState {
   messages:   Message[];
   currentAct: number;
   maxAct:     number;
-  command:    string | null; // selection made in act 1
+  command:    string | null;
+}
+
+export const AVE_NAME = "Kagurame";
+
+export const ACT_NAMES: Record<number, string> = {
+  0: "Greeting the Operator",
+  1: "Command Selection",
+  2: "Session Record",
+};
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+export function actLabel(act: number): string {
+  return `ACT ${ROMAN[act] ?? act + 1}: ${ACT_NAMES[act] ?? ""}`;
 }
 
 const [session, setSession] = createStore<SessionState>({
@@ -23,19 +39,18 @@ const [session, setSession] = createStore<SessionState>({
 
 export { session };
 
-export function confirmName(name: string) {
-  setSession("name", name);
-  setSession("messages", msgs => [...msgs, { role: "system", content: `Session opened for ${name}.` }]);
-  setSession({ currentAct: 1, maxAct: 1 });
+/** Batch-record messages for a given act */
+export function recordActHistory(act: number, messages: Omit<Message, "act">[]) {
+  setSession("messages", msgs => [...msgs, ...messages.map(m => ({ ...m, act }))]);
 }
 
-export function submitAnswer(content: string) {
-  setSession("messages", msgs => [...msgs, { role: "user", content }]);
+export function confirmName(name: string) {
+  setSession("name", name);
+  setSession({ currentAct: 1, maxAct: 1 });
 }
 
 export function selectCommand(value: string) {
   setSession("command", value);
-  submitAnswer(value);
 }
 
 export function advanceAct() {
@@ -53,7 +68,7 @@ export function nextAct() {
   setSession("currentAct", s => Math.min(session.maxAct, s + 1));
 }
 
-/** Set act index directly — used by scroll/carousel, no maxAct gate */
+/** Set act index directly — used by scroll/carousel */
 export function setAct(index: number) {
   setSession(s => ({
     currentAct: index,

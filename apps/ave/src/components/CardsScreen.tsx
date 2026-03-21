@@ -1,7 +1,8 @@
 import { createMemo, createSignal, For, onMount, Show, type JSX } from "solid-js";
-import { session, selectCommand, advanceAct } from "../state/session";
+import { session, selectCommand, advanceAct, recordActHistory, AVE_NAME } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogueCard } from "./DialogueCard";
+import { ActHistory } from "./ActHistory";
 
 const OPTIONS = [
   { label: "ave claude",   subtitle: "Load governance. Begin session." },
@@ -29,6 +30,12 @@ export function CardsScreen(): JSX.Element {
   function handleSelect(value: string) {
     setExecuting(true);
     setTimeout(() => {
+      // Record act 1 history
+      recordActHistory(1, [
+        { role: "ave",   content: "Choose your path." },
+        { role: "user",  content: value },
+        { role: "ave",   content: "recorded to memo." },
+      ]);
       selectCommand(value);
       setExecuting(false);
       setTimeout(() => arrowRef?.focus(), 80);
@@ -59,26 +66,24 @@ export function CardsScreen(): JSX.Element {
         </h1>
       </div>
 
-      {/* Bottom — cards */}
-      <div class="mt-auto pb-8 flex flex-col gap-2">
-        <Show
-          when={!executed()}
-          fallback={
-            <div class="flex flex-col gap-2">
-              {/* Executed confirmation */}
-              <div class="px-5 py-3 flex flex-col gap-1">
-                <span class="font-cinzel text-sm text-gold tracking-widest">{session.command}</span>
-                <span class="font-body text-xs text-muted italic">recorded to memo.</span>
-              </div>
+      {/* Bottom — cards or completed history */}
+      <Show
+        when={!executed()}
+        fallback={
+          <div class="flex-1 flex flex-col w-full overflow-hidden">
+            {/* Act history */}
+            <div class="flex-1 overflow-y-auto pt-6 pb-4">
+              <ActHistory act={1} />
+            </div>
 
-              {/* Arrow-down card — advance to chat record */}
+            {/* Arrow-down card — advance to memo */}
+            <div class="pb-8 pt-2 flex flex-col gap-2">
               <div
                 ref={el => { arrowRef = el; }}
                 tabIndex={0}
                 class="card px-5 py-4 focus:outline-none flex items-center justify-between"
                 onClick={advanceAct}
                 onKeyDown={e => { if (e.key === "Enter") advanceAct(); }}
-                style="animation: fade-up 0.35s ease"
               >
                 <div class="flex items-baseline gap-4">
                   <span class="font-cinzel text-sm text-gold tracking-widest">Session record</span>
@@ -87,8 +92,10 @@ export function CardsScreen(): JSX.Element {
                 <span class="font-cinzel text-gold/50 text-base leading-none">↓</span>
               </div>
             </div>
-          }
-        >
+          </div>
+        }
+      >
+        <div class="mt-auto pb-8 flex flex-col gap-2">
           <For each={OPTIONS}>
             {(card, i) => (
               <DialogueCard
@@ -112,8 +119,8 @@ export function CardsScreen(): JSX.Element {
             onKeyDown={e => handleKeyDown(e, OPTIONS.length)}
             ref={el => { cardRefs[OPTIONS.length] = el; }}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
 
     </div>
   );

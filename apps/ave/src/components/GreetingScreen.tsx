@@ -1,7 +1,8 @@
 import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
-import { confirmName, session } from "../state/session";
+import { confirmName, recordActHistory, session, AVE_NAME } from "../state/session";
 import { TRANSITION } from "../animations/config";
-import { DialogScene, type ScriptLine } from "./DialogScene";
+import { DialogScene, type ScriptLine, type CompletionResult } from "./DialogScene";
+import { ActHistory } from "./ActHistory";
 
 const WHAT_IS_THIS = `AVE is a command interface for an AI governance system.
 You speak. The empire records. Each action leaves a mark in the memo.
@@ -39,27 +40,57 @@ export function GreetingScreen(): JSX.Element {
       setDialogActive(true);
       return;
     }
+    // Direct name entry — record act 0 history
+    recordActHistory(0, [
+      { role: "ave",   content: "Ave, …?" },
+      { role: "user",  content: trimmed },
+      { role: "ave",   content: `Session opened for ${trimmed}.` },
+    ]);
     setExiting(true);
     setTimeout(() => confirmName(trimmed), TRANSITION.screenSwapMs);
   }
 
-  function handleDialogComplete(freeText?: string) {
+  function handleDialogComplete(result: CompletionResult) {
+    const name = result.freeText?.trim() || "Peregrini";
+    const msgs: { role: "user" | "ave" | "event"; content: string }[] = [];
+
+    // Record all intro script lines
+    for (const line of INTRO_SCRIPT) {
+      msgs.push({ role: line.speaker === "ave" ? "ave" : "user", content: line.text });
+    }
+
+    // Skip event
+    if (result.skipped) {
+      msgs.push({ role: "event", content: "dialog skipped" });
+    }
+
+    // Trigger event + trigger lines
+    if (result.triggerFired) {
+      msgs.push({ role: "event", content: `${name} thinking` });
+      for (const line of TRIGGER_SCRIPT) {
+        msgs.push({ role: line.speaker === "ave" ? "ave" : "user", content: line.text });
+      }
+    }
+
+    // Free text if provided
+    if (result.freeText?.trim()) {
+      msgs.push({ role: "user", content: result.freeText.trim() });
+    }
+
+    // Session opened
+    msgs.push({ role: "ave", content: `Session opened for ${name}.` });
+
+    recordActHistory(0, msgs);
     setExiting(true);
-    setTimeout(() => confirmName(freeText?.trim() || "Peregrini"), TRANSITION.screenSwapMs);
+    setTimeout(() => confirmName(name), TRANSITION.screenSwapMs);
   }
 
   return (
     <div class="relative z-10 flex-1 flex flex-col items-center w-full max-w-lg">
       <Show when={!completed()} fallback={
-        /* Static completed view — visible when scrolling back to act 0 */
-        <div class="flex-1 flex flex-col items-center justify-center gap-4">
-          <h1 class="font-cinzel text-3xl font-semibold text-gold tracking-widest"
-              style="text-shadow: 0 0 40px rgba(201,168,76,0.25)">
-            Ave, {session.name}
-          </h1>
-          <p class="font-body text-xs italic text-muted tracking-wide">
-            session opened
-          </p>
+        /* Completed view — full act history */
+        <div class="flex-1 flex flex-col w-full pt-10 pb-8 overflow-y-auto">
+          <ActHistory act={0} />
         </div>
       }>
         <div class={`flex-1 flex flex-col items-center w-full pt-24 ${dialogActive() ? "justify-start" : "justify-center"}`}

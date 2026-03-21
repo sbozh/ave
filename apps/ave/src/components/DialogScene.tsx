@@ -1,4 +1,5 @@
 import { batch, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { AVE_NAME } from "../state/session";
 import { DialogueCard } from "./DialogueCard";
 
 export interface ScriptLine {
@@ -6,10 +7,16 @@ export interface ScriptLine {
   text: string;
 }
 
+export interface CompletionResult {
+  freeText?:     string;
+  skipped:       boolean;
+  triggerFired:  boolean;
+}
+
 interface Props {
   script: ScriptLine[];
   triggerScript?: ScriptLine[]; // lines that type out when free card is focused
-  onComplete: (freeText?: string) => void;
+  onComplete: (result: CompletionResult) => void;
 }
 
 const BASE_MS   = 58;
@@ -33,6 +40,7 @@ export function DialogScene(props: Props): JSX.Element {
 
   let stopped      = false;
   let triggerFired = false;
+  let skipped      = false;
   let countInterval: ReturnType<typeof setInterval> | undefined;
   let cardEl: HTMLDivElement | undefined;
   let freeCardEl: HTMLDivElement | undefined;
@@ -51,7 +59,7 @@ export function DialogScene(props: Props): JSX.Element {
   function proceed(freeText?: string): void {
     clearInterval(countInterval);
     setPhase("done");
-    props.onComplete(freeText);
+    props.onComplete({ freeText, skipped, triggerFired });
   }
 
   function startCountdown(): void {
@@ -114,6 +122,7 @@ export function DialogScene(props: Props): JSX.Element {
 
   function reveal(): void {
     if (phase() !== "typing") return;
+    skipped = true;
     stopTyping();
     setTypedChars(allLines().map(l => l.text.length));
     setActiveLines(allLines().length);
@@ -163,7 +172,7 @@ export function DialogScene(props: Props): JSX.Element {
                    style="animation: fade-up 0.45s ease both">
                 <div class="flex items-center gap-2">
                   <span class="font-cinzel text-[8px] tracking-[0.5em] uppercase"
-                        style="color: rgba(201,168,76,0.4)">Ave</span>
+                        style="color: rgba(201,168,76,0.4)">{AVE_NAME}</span>
                   <div class="h-px w-10" style="background: rgba(201,168,76,0.2)" />
                 </div>
                 <p class="font-cinzel text-base text-gold tracking-wide leading-relaxed pl-0.5">

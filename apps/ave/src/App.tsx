@@ -10,7 +10,8 @@ const CARDS = [
 ];
 
 export function App(): JSX.Element {
-  const [name, setName]       = createSignal("");
+  const [name, setName]         = createSignal("");
+  const [nameSet, setNameSet]   = createSignal(false);
   const [selected, setSelected] = createSignal<string | null>(null);
   const [executed, setExecuted] = createSignal(false);
 
@@ -33,26 +34,30 @@ export function App(): JSX.Element {
       <div class="relative z-10 w-full max-w-lg flex flex-col gap-10">
 
         {/* === Heading === */}
-        <div class="relative flex flex-col items-center gap-3">
-          <LaurelWatermark />
+        <div class="flex flex-col items-center gap-4"
+             style="animation: fade-up 0.5s ease both">
 
-          {/* Ave + name input */}
-          <div class="relative z-10 flex items-baseline gap-3 w-full justify-center"
-               style="animation: fade-up 0.5s ease both">
-            <h1 class="font-cinzel text-4xl font-semibold text-gold tracking-widest whitespace-nowrap"
+          {/* Laurel + Ave title */}
+          <div class="flex flex-col items-center gap-1">
+            <LaurelWatermark />
+            <h1 class="font-cinzel text-4xl font-semibold text-gold tracking-widest -mt-2"
                 style="text-shadow: 0 0 40px rgba(201,168,76,0.25)">
-              {name().trim() ? `Ave, ${name()}` : "Ave,"}
+              {nameSet() && name().trim() ? `Ave, ${name()}` : "Ave"}
             </h1>
-            <Show when={!name().trim()}>
-              <input
-                class="ave-input font-cinzel text-2xl w-40 pb-0.5"
-                placeholder="enter your name"
-                maxLength={24}
-                onInput={e => setName(e.currentTarget.value)}
-                autofocus
-              />
-            </Show>
           </div>
+
+          {/* Name input — hidden once confirmed */}
+          <Show when={!nameSet()}>
+            <input
+              class="ave-input font-cinzel text-lg w-full max-w-[260px] text-center pb-1"
+              placeholder="enter your name"
+              maxLength={24}
+              onInput={e => setName(e.currentTarget.value)}
+              onKeyDown={e => { if (e.key === "Enter" && name().trim()) setNameSet(true); }}
+              onBlur={() => { if (name().trim()) setNameSet(true); }}
+              autofocus
+            />
+          </Show>
 
           {/* Subline */}
           <p class="font-body text-xs italic text-muted tracking-wide text-center"

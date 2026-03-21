@@ -19,10 +19,6 @@ export function DialogueCard(props: Props): JSX.Element {
     if (e.key === "Enter" && freeText().trim()) {
       props.onSelect(freeText().trim());
     }
-    // Don't bubble arrow keys from the free-text input
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      e.stopPropagation();
-    }
   }
 
   return (

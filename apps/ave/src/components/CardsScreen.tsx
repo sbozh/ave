@@ -32,9 +32,9 @@ export function CardsScreen(): JSX.Element {
     setTimeout(() => {
       // Record act 1 history
       recordActHistory(1, [
-        { role: "ave",   content: "Choose your path." },
-        { role: "user",  content: value },
-        { role: "ave",   content: "recorded to memo." },
+        { role: "ave",  speaker: "ave",  content: "Choose your path." },
+        { role: "user", speaker: "user", content: value },
+        { role: "ave",  speaker: "ave",  content: "recorded to memo." },
       ]);
       selectCommand(value);
       setExecuting(false);

@@ -1,5 +1,5 @@
 import { batch, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
-import { session } from "../state/session";
+import { speakerName } from "../state/session";
 import { DialogueCard } from "./DialogueCard";
 
 export interface ScriptLine {
@@ -15,7 +15,7 @@ export interface CompletionResult {
 
 interface Props {
   script: ScriptLine[];
-  triggerScript?: ScriptLine[]; // lines that type out when free card is focused
+  triggerScript?: ScriptLine[];
   onComplete: (result: CompletionResult) => void;
 }
 
@@ -172,7 +172,7 @@ export function DialogScene(props: Props): JSX.Element {
                    style="animation: fade-up 0.45s ease both">
                 <div class="flex items-center gap-2">
                   <span class="font-cinzel text-[8px] tracking-[0.5em] uppercase"
-                        style="color: rgba(201,168,76,0.4)">{session.aveName}</span>
+                        style="color: rgba(201,168,76,0.4)">{speakerName("ave")}</span>
                   <div class="h-px w-10" style="background: rgba(201,168,76,0.2)" />
                 </div>
                 <p class="font-cinzel text-base text-gold tracking-wide leading-relaxed pl-0.5">

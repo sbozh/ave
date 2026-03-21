@@ -1,5 +1,5 @@
 import { For, type JSX } from "solid-js";
-import { session, actLabel, type Message } from "../state/session";
+import { session, actLabel, speakerName, type Message } from "../state/session";
 
 interface Props {
   act: number;
@@ -32,6 +32,7 @@ export function ActHistory(props: Props): JSX.Element {
 
 function MessageBubble(props: { msg: Message }): JSX.Element {
   const role = () => props.msg.role;
+  const name = () => speakerName(props.msg.speaker);
 
   return (
     <div class={`flex flex-col gap-1 ${
@@ -39,13 +40,13 @@ function MessageBubble(props: { msg: Message }): JSX.Element {
       role() === "event" ? "items-center" :
       "items-start"
     }`}>
-      {/* Label — speaker() is a reactive getter */}
+      {/* Label */}
       <div class={`flex items-center gap-2 ${role() === "user" ? "flex-row-reverse" : ""}`}>
         <span class="font-cinzel text-[7px] tracking-[0.45em] uppercase"
               style={role() === "user"
                 ? "color: rgba(201,168,76,0.35)"
                 : "color: rgba(201,168,76,0.2)"}>
-          {props.msg.speaker()}
+          {name()}
         </span>
         <div class="h-px w-5"
              style={role() === "user"

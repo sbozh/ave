@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
-import { confirmName, recordActHistory, session } from "../state/session";
+import { confirmName, recordActHistory, session, type MessageInput } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogScene, type ScriptLine, type CompletionResult } from "./DialogScene";
 import { ActHistory } from "./ActHistory";
@@ -42,9 +42,9 @@ export function GreetingScreen(): JSX.Element {
     }
     // Direct name entry — record act 0 history
     recordActHistory(0, [
-      { role: "ave",   content: "Ave, …?" },
-      { role: "user",  content: trimmed },
-      { role: "ave",   content: `Session opened for ${trimmed}.` },
+      { role: "ave",  speaker: "ave",  content: "Ave, …?" },
+      { role: "user", speaker: "user", content: trimmed },
+      { role: "ave",  speaker: "ave",  content: `Session opened for ${trimmed}.` },
     ]);
     setExiting(true);
     setTimeout(() => confirmName(trimmed), TRANSITION.screenSwapMs);
@@ -52,33 +52,33 @@ export function GreetingScreen(): JSX.Element {
 
   function handleDialogComplete(result: CompletionResult) {
     const name = result.freeText?.trim() || "Peregrini";
-    const msgs: { role: "user" | "ave" | "event"; content: string }[] = [];
+    const msgs: MessageInput[] = [];
 
     // Record all intro script lines
     for (const line of INTRO_SCRIPT) {
-      msgs.push({ role: line.speaker === "ave" ? "ave" : "user", content: line.text });
+      msgs.push({ role: line.speaker === "ave" ? "ave" : "user", speaker: line.speaker, content: line.text });
     }
 
     // Skip event
     if (result.skipped) {
-      msgs.push({ role: "event", content: "dialog skipped" });
+      msgs.push({ role: "event", speaker: "ave", content: "dialog skipped" });
     }
 
     // Trigger event + trigger lines
     if (result.triggerFired) {
-      msgs.push({ role: "event", content: `${name} thinking` });
+      msgs.push({ role: "event", speaker: "ave", content: `${name} thinking` });
       for (const line of TRIGGER_SCRIPT) {
-        msgs.push({ role: line.speaker === "ave" ? "ave" : "user", content: line.text });
+        msgs.push({ role: line.speaker === "ave" ? "ave" : "user", speaker: line.speaker, content: line.text });
       }
     }
 
     // Free text if provided
     if (result.freeText?.trim()) {
-      msgs.push({ role: "user", content: result.freeText.trim() });
+      msgs.push({ role: "user", speaker: "user", content: result.freeText.trim() });
     }
 
     // Session opened
-    msgs.push({ role: "ave", content: `Session opened for ${name}.` });
+    msgs.push({ role: "ave", speaker: "ave", content: `Session opened for ${name}.` });
 
     recordActHistory(0, msgs);
     setExiting(true);

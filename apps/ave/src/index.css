@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #0A0C12;
+  color: #E8E4D8;
+  font-family: "Inter", sans-serif;
+}
+
+/* Vignette overlay */
+.vignette::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, #000 130%);
+  z-index: 0;
+}
+
+/* Candlelight glow — warm amber from bottom */
+.candlelight {
+  position: fixed;
+  bottom: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80vw;
+  height: 60vh;
+  background: radial-gradient(ellipse at center, rgba(232, 168, 56, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+
+/* Parchment noise texture */
+.noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* Gold caret in inputs */
+.ave-input {
+  caret-color: #C9A84C;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.4);
+  outline: none;
+  color: #E8E4D8;
+  font-family: "Cinzel", serif;
+  transition: border-color 0.2s ease;
+}
+.ave-input:focus {
+  border-bottom-color: rgba(201, 168, 76, 0.9);
+}
+.ave-input::placeholder {
+  color: rgba(201, 168, 76, 0.35);
+  font-style: italic;
+}
+
+/* Dialogue card */
+.card {
+  position: relative;
+  background: #111520;
+  border: 1px solid #2A2D3A;
+  border-left: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #C9A84C;
+  transition: background 0.15s ease;
+}
+.card:hover {
+  background: rgba(232, 168, 56, 0.06);
+  transform: translateX(2px);
+}
+.card:hover::before {
+  background: #E8A838;
+}
+.card:active {
+  transform: translateX(1px) scale(0.995);
+}
+.card.selected {
+  background: rgba(201, 168, 76, 0.08);
+}
+.card.selected::before {
+  background: #E8A838;
+  box-shadow: 0 0 8px rgba(232, 168, 56, 0.6);
+}
+
+/* Free-text card */
+.card-free {
+  opacity: 0.65;
+  transition: opacity 0.15s ease, all 0.15s ease;
+}
+.card-free:hover,
+.card-free:focus-within {
+  opacity: 1;
+}
+.card-free::before {
+  background: #6B6858;
+}
+.card-free:hover::before,
+.card-free:focus-within::before {
+  background: #C9A84C;
+}
+
+/* Staggered card animation */
+.card-1 { animation: fade-up 0.4s ease 0.1s both; }
+.card-2 { animation: fade-up 0.4s ease 0.2s both; }
+.card-3 { animation: fade-up 0.4s ease 0.3s both; }
+.card-4 { animation: fade-up 0.4s ease 0.4s both; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 1.4; }
+}

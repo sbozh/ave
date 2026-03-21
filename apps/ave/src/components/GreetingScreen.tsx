@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
-import { confirmName, recordActHistory, session, type MessageInput } from "../state/session";
+import { confirmName, recordActHistory, session, msg } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogScene, type ScriptLine, type CompletionResult } from "./DialogScene";
 import { ActHistory } from "./ActHistory";
@@ -9,15 +9,15 @@ You speak. The empire records. Each action leaves a mark in the memo.
 Phase 1 walks you through the first six steps of a session.`;
 
 const INTRO_SCRIPT: ScriptLine[] = [
-  { speaker: "ave",  text: "Ave, …?" },
-  { speaker: "ave",  text: "The empire remembers only what is stored." },
+  { speaker: "kagurame",  text: "Ave, …?" },
+  { speaker: "kagurame",  text: "The empire remembers only what is stored." },
   { speaker: "user", text: "Call me Peregrini." },
-  { speaker: "ave",  text: "As you say. Please greet me." },
+  { speaker: "kagurame",  text: "As you say. Please greet me." },
 ];
 
 const TRIGGER_SCRIPT: ScriptLine[] = [
-  { speaker: "ave", text: "I see you wish to speak — be aware, this is just a script. The true agent joins after Phase 1 is complete." },
-  { speaker: "ave", text: "If you not sure - speak Ave Apollo and see what the empire records." },
+  { speaker: "kagurame", text: "I see you wish to speak — be aware, this is just a script. The true agent joins after Phase 1 is complete." },
+  { speaker: "kagurame", text: "If you not sure - speak Ave Apollo and see what the empire records." },
 ];
 
 export function GreetingScreen(): JSX.Element {
@@ -42,9 +42,9 @@ export function GreetingScreen(): JSX.Element {
     }
     // Direct name entry — record act 0 history
     recordActHistory(0, [
-      { role: "ave",  speaker: "ave",  content: "Ave, …?" },
-      { role: "user", speaker: "user", content: trimmed },
-      { role: "ave",  speaker: "ave",  content: `Session opened for ${trimmed}.` },
+      msg("kagurame", "Ave, …?"),
+      msg("user", trimmed),
+      msg("action", `Session opened for ${trimmed}.`),
     ]);
     setExiting(true);
     setTimeout(() => confirmName(trimmed), TRANSITION.screenSwapMs);
@@ -52,33 +52,29 @@ export function GreetingScreen(): JSX.Element {
 
   function handleDialogComplete(result: CompletionResult) {
     const name = result.freeText?.trim() || "Peregrini";
-    const msgs: MessageInput[] = [];
+    const msgs = [];
 
     // Record all intro script lines
     for (const line of INTRO_SCRIPT) {
-      msgs.push({ role: line.speaker === "ave" ? "ave" : "user", speaker: line.speaker, content: line.text });
+      msgs.push(msg(line.speaker, line.text));
     }
 
-    // Skip event
     if (result.skipped) {
-      msgs.push({ role: "event", speaker: "action", content: "dialog skipped" });
+      msgs.push(msg("action", "dialog skipped"));
     }
 
-    // Trigger event + trigger lines
     if (result.triggerFired) {
-      msgs.push({ role: "event", speaker: "user", content: `I'm thinking...` });
+      msgs.push(msg("user", "I'm thinking..."));
       for (const line of TRIGGER_SCRIPT) {
-        msgs.push({ role: line.speaker === "ave" ? "ave" : "user", speaker: line.speaker, content: line.text });
+        msgs.push(msg(line.speaker, line.text));
       }
     }
 
-    // Free text if provided
     if (result.freeText?.trim()) {
-      msgs.push({ role: "user", speaker: "user", content: result.freeText.trim() });
+      msgs.push(msg("user", result.freeText.trim()));
     }
 
-    // Session opened
-    msgs.push({ role: "ave", speaker: "event", content: `Session opened for ${name}.` });
+    msgs.push(msg("action", `Session opened for ${name}.`));
 
     recordActHistory(0, msgs);
     setExiting(true);

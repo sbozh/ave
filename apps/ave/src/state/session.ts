@@ -2,9 +2,13 @@ import { createStore } from "solid-js/store";
 
 export type MessageRole = "user" | "ave" | "event";
 
+export interface SpeakerDef {
+  name: string;
+  role: MessageRole;
+}
+
 export interface Message {
-  role:    MessageRole;
-  speaker: string;       // key into session.speakers
+  speaker: string;
   content: string;
   act:     number;
 }
@@ -12,7 +16,7 @@ export interface Message {
 export type MessageInput = Omit<Message, "act">;
 
 export interface SessionState {
-  speakers:   Record<string, string>;   // speaker key → display name
+  speakers:   Record<string, SpeakerDef>;
   name:       string;
   messages:   Message[];
   currentAct: number;
@@ -33,10 +37,10 @@ export function actLabel(act: number): string {
 
 const [session, setSession] = createStore<SessionState>({
   speakers: {
-    ave:  "AVE",
-    kagurame: "Kagurame",
-    action: "Action",
-    event: "Event"
+    ave:      { name: "Kagurame",  role: "ave" },
+    kagurame: { name: "Kagurame",  role: "ave" },
+    user:     { name: "Peregrini", role: "user" },
+    action:   { name: "Action",    role: "event" },
   },
   name:       "",
   messages:   [],
@@ -47,17 +51,26 @@ const [session, setSession] = createStore<SessionState>({
 
 export { session };
 
-/** Resolve speaker key to display name */
+// ── Speaker registry ──
+
 export function speakerName(key: string): string {
-  return session.speakers[key] ?? key;
+  return session.speakers[key]?.name ?? key;
 }
 
-/** Register or update a speaker */
-export function setSpeaker(key: string, name: string) {
-  setSession("speakers", key, name);
+export function speakerRole(key: string): MessageRole {
+  return session.speakers[key]?.role ?? "event";
 }
 
-/** Batch-record messages for a given act */
+export function setSpeaker(key: string, name: string, role: MessageRole) {
+  setSession("speakers", key, { name, role });
+}
+
+// ── Message builder ──
+
+export function msg(speaker: string, content: string): MessageInput {
+  return { speaker, content };
+}
+
 export function recordActHistory(act: number, messages: MessageInput[]) {
   setSession("messages", msgs => [
     ...msgs,
@@ -65,9 +78,11 @@ export function recordActHistory(act: number, messages: MessageInput[]) {
   ]);
 }
 
+// ── Session lifecycle ──
+
 export function confirmName(name: string) {
   setSession("name", name);
-  setSpeaker("user", name);
+  setSpeaker("user", name, "user");
   setSession({ currentAct: 1, maxAct: 1 });
 }
 
@@ -90,7 +105,6 @@ export function nextAct() {
   setSession("currentAct", s => Math.min(session.maxAct, s + 1));
 }
 
-/** Set act index directly — used by scroll/carousel */
 export function setAct(index: number) {
   setSession(s => ({
     currentAct: index,

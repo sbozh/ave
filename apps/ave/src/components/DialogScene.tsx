@@ -1,9 +1,9 @@
 import { batch, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
-import { speakerName } from "../state/session";
+import { speakerName, speakerRole } from "../state/session";
 import { DialogueCard } from "./DialogueCard";
 
 export interface ScriptLine {
-  speaker: "ave" | "user";
+  speaker: string;
   text: string;
 }
 
@@ -170,13 +170,13 @@ export function DialogScene(props: Props): JSX.Element {
               </div>
             </Show>
 
-            {/* Ave — left, proclamation style */}
-            <Show when={line.speaker === "ave"}>
+            {/* Ave role — left, proclamation style */}
+            <Show when={speakerRole(line.speaker) === "ave"}>
               <div class="flex flex-col items-start gap-2 w-full"
                    style="animation: fade-up 0.45s ease both">
                 <div class="flex items-center gap-2">
                   <span class="font-cinzel text-[8px] tracking-[0.5em] uppercase"
-                        style="color: rgba(201,168,76,0.4)">{speakerName("ave")}</span>
+                        style="color: rgba(201,168,76,0.4)">{speakerName(line.speaker)}</span>
                   <div class="h-px w-10" style="background: rgba(201,168,76,0.2)" />
                 </div>
                 <p class="font-cinzel text-base text-gold tracking-wide leading-relaxed pl-0.5">
@@ -188,8 +188,8 @@ export function DialogScene(props: Props): JSX.Element {
               </div>
             </Show>
 
-            {/* User — right, humble response */}
-            <Show when={line.speaker === "user"}>
+            {/* User role — right, humble response */}
+            <Show when={speakerRole(line.speaker) === "user"}>
               <div class="flex flex-col items-end gap-2 w-full"
                    style="animation: fade-up 0.45s ease both">
                 <div class="h-px w-10" style="background: rgba(232,220,190,0.15)" />

@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, onMount, Show, type JSX } from "solid-js";
-import { session, selectCommand, advanceAct, recordActHistory } from "../state/session";
+import { session, selectCommand, advanceAct, recordActHistory, msg } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogueCard } from "./DialogueCard";
 import { ActHistory } from "./ActHistory";
@@ -32,9 +32,9 @@ export function CardsScreen(): JSX.Element {
     setTimeout(() => {
       // Record act 1 history
       recordActHistory(1, [
-        { role: "ave",  speaker: "ave",  content: "Choose your path." },
-        { role: "user", speaker: "user", content: value },
-        { role: "ave",  speaker: "ave",  content: "recorded to memo." },
+        msg("kagurame", "Choose your path."),
+        msg("user", value),
+        msg("action", "recorded to memo."),
       ]);
       selectCommand(value);
       setExecuting(false);

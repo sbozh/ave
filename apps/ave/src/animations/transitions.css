@@ -1,0 +1,37 @@
+/* Screen transition keyframes — durations match TRANSITION constants in config.ts */
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes exit-up-fade {
+  0%   { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-24px); }
+}
+
+@keyframes enter-up-fade {
+  0%   { opacity: 0; transform: translateY(24px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 1.4; }
+}
+
+/* Screen transition classes */
+.greeting-exit {
+  animation: exit-up-fade 0.35s ease-in both;
+  pointer-events: none;
+}
+
+.screen-enter {
+  animation: enter-up-fade 0.4s ease-out both;
+}
+
+/* Staggered card entrance */
+.card-1 { animation: fade-up 0.4s ease 0.05s both; }
+.card-2 { animation: fade-up 0.4s ease 0.10s both; }
+.card-3 { animation: fade-up 0.4s ease 0.15s both; }
+.card-4 { animation: fade-up 0.4s ease 0.20s both; }

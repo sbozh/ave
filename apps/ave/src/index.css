@@ -1,3 +1,5 @@
+@import "./animations/transitions.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -111,32 +113,14 @@ html, body, #root {
 /* Free-text card */
 .card-free {
   opacity: 0.65;
-  transition: opacity 0.15s ease, all 0.15s ease;
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
-.card-free:hover,
 .card-free:focus-within {
   opacity: 1;
 }
 .card-free::before {
   background: #6B6858;
 }
-.card-free:hover::before,
 .card-free:focus-within::before {
   background: #C9A84C;
-}
-
-/* Staggered card animation */
-.card-1 { animation: fade-up 0.4s ease 0.1s both; }
-.card-2 { animation: fade-up 0.4s ease 0.2s both; }
-.card-3 { animation: fade-up 0.4s ease 0.3s both; }
-.card-4 { animation: fade-up 0.4s ease 0.4s both; }
-
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 1.4; }
 }

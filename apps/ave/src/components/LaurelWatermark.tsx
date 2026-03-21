@@ -4,7 +4,7 @@ export function LaurelWatermark() {
       viewBox="0 0 320 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      class="w-[340px] max-w-full opacity-[0.055] pointer-events-none select-none"
+      class="w-[340px] max-w-full opacity-[0.08] pointer-events-none select-none"
       aria-hidden="true"
     >
       {/* Left branch */}

@@ -1,6 +1,8 @@
 import { batch, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { speakerName, speakerRole } from "../state/session";
 import { DialogueCard } from "./DialogueCard";
+import { ShiftEnterKeys, ArrowDownKey } from "./KeyCap";
+import { MagicText } from "./MagicText";
 
 export interface ScriptLine {
   speaker: string;
@@ -26,6 +28,18 @@ const PUNCT_PAUSE: Partial<Record<string, number>> = {
 };
 const MSG_GAP_MS   = 720;
 const CONTINUE_SEC = 5;
+
+/** Subtle bubble styles per role */
+const BUBBLE = {
+  ave: {
+    border: "rgba(201,168,76,0.10)",
+    bg:     "rgba(201,168,76,0.025)",
+  },
+  user: {
+    border: "rgba(232,220,190,0.08)",
+    bg:     "rgba(232,220,190,0.015)",
+  },
+} as const;
 
 function charDelay(ch: string): number {
   return BASE_MS + (Math.random() - 0.5) * JITTER_MS + (PUNCT_PAUSE[ch] ?? 0);
@@ -123,6 +137,7 @@ export function DialogScene(props: Props): JSX.Element {
     after(() => beginLine(startIdx), 500);
   }
 
+  /** Reveal all lines at once */
   function reveal(): void {
     if (phase() !== "typing") return;
     skipped = true;
@@ -132,7 +147,46 @@ export function DialogScene(props: Props): JSX.Element {
     startWaiting();
   }
 
+  /** Skip current line — reveal it instantly, advance to next */
+  function skipLine(): void {
+    if (phase() !== "typing" && phase() !== "trigger-typing") return;
+    const currentIdx = activeLines() - 1;
+    if (currentIdx < 0) return;
+
+    const lines = allLines();
+    const text = lines[currentIdx].text;
+    const chars = typedChars();
+
+    // If current line is still typing, reveal it instantly
+    if (chars[currentIdx] < text.length) {
+      stopTyping();
+      stopped = false;
+      setTypedChars(prev => {
+        const next = [...prev];
+        next[currentIdx] = text.length;
+        return next;
+      });
+      // Start next line after a brief pause
+      if (currentIdx + 1 < lines.length) {
+        after(() => beginLine(currentIdx + 1), 200);
+      } else {
+        if (phase() === "typing") startWaiting();
+        else setPhase("waiting");
+      }
+    } else if (currentIdx + 1 < lines.length) {
+      // Current line done, waiting for gap — jump to next immediately
+      stopTyping();
+      stopped = false;
+      beginLine(currentIdx + 1);
+    }
+  }
+
   function handleKey(e: KeyboardEvent): void {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      skipLine();
+      return;
+    }
     if (e.key !== "Enter") return;
     e.preventDefault();
     if (e.shiftKey) { proceed(); return; }
@@ -151,55 +205,53 @@ export function DialogScene(props: Props): JSX.Element {
     stopTyping();
   });
 
-  const isCursorLine = (i: number) =>
-    i === activeLines() - 1 && (phase() === "typing" || phase() === "trigger-typing");
 
   return (
-    <div class="flex flex-col gap-5 w-full">
+    <div class="flex flex-col gap-4 w-full">
       <For each={allLines()}>
         {(line, i) => (
           <Show when={i() < activeLines()}>
-            {/* Divider between messages */}
-            <Show when={i() > 0}>
-              <div class="flex items-center gap-3 w-full"
-                   style="animation: fade-up 0.3s ease both">
-                <div class="h-px flex-1" style="background: rgba(201,168,76,0.1)" />
-                <span class="font-cinzel text-[7px] tracking-[0.6em]"
-                      style="color: rgba(201,168,76,0.2)">✦</span>
-                <div class="h-px flex-1" style="background: rgba(201,168,76,0.1)" />
-              </div>
-            </Show>
 
-            {/* Ave role — left, proclamation style */}
+            {/* Ave role — left, with subtle bubble */}
             <Show when={speakerRole(line.speaker) === "ave"}>
-              <div class="flex flex-col items-start gap-2 w-full"
+              <div class="flex flex-col items-start gap-1.5 w-full"
                    style="animation: fade-up 0.45s ease both">
                 <div class="flex items-center gap-2">
                   <span class="font-cinzel text-[8px] tracking-[0.5em] uppercase"
                         style="color: rgba(201,168,76,0.4)">{speakerName(line.speaker)}</span>
-                  <div class="h-px w-10" style="background: rgba(201,168,76,0.2)" />
+                  <div class="h-px w-8" style="background: rgba(201,168,76,0.15)" />
                 </div>
-                <p class="font-cinzel text-base text-gold tracking-wide leading-relaxed pl-0.5">
-                  {line.text.slice(0, typedChars()[i()])}
-                  <Show when={isCursorLine(i())}>
-                    <span class="cursor-blink" aria-hidden="true">|</span>
-                  </Show>
-                </p>
+                {/* Bubble — pre-sized to full text, letters materialise */}
+                <div class="max-w-[88%] px-4 py-2.5 rounded-tr-xl rounded-br-xl rounded-bl-sm"
+                     style={`background: ${BUBBLE.ave.bg}; border: 1px solid ${BUBBLE.ave.border}`}>
+                  <MagicText
+                    text={line.text}
+                    chars={typedChars()[i()]}
+                    class="font-cinzel text-base text-gold tracking-wide leading-relaxed"
+                  />
+                </div>
               </div>
             </Show>
 
-            {/* User role — right, humble response */}
+            {/* User role — right, with subtle bubble */}
             <Show when={speakerRole(line.speaker) === "user"}>
-              <div class="flex flex-col items-end gap-2 w-full"
+              <div class="flex flex-col items-end gap-1.5 w-full"
                    style="animation: fade-up 0.45s ease both">
-                <div class="h-px w-10" style="background: rgba(232,220,190,0.15)" />
-                <p class="font-body text-sm italic tracking-wide text-right pr-0.5"
-                   style="color: rgba(232,220,190,0.6)">
-                  {line.text.slice(0, typedChars()[i()])}
-                  <Show when={isCursorLine(i())}>
-                    <span class="cursor-blink" aria-hidden="true">|</span>
-                  </Show>
-                </p>
+                <div class="flex items-center gap-2 flex-row-reverse">
+                  <span class="font-cinzel text-[8px] tracking-[0.4em] uppercase"
+                        style="color: rgba(232,220,190,0.35)">{speakerName(line.speaker)}</span>
+                  <div class="h-px w-8" style="background: rgba(232,220,190,0.1)" />
+                </div>
+                {/* Bubble — pre-sized, letters materialise */}
+                <div class="max-w-[88%] px-4 py-2.5 rounded-tl-xl rounded-bl-xl rounded-br-sm text-right"
+                     style={`background: ${BUBBLE.user.bg}; border: 1px solid ${BUBBLE.user.border}`}>
+                  <MagicText
+                    text={line.text}
+                    chars={typedChars()[i()]}
+                    class="font-body text-sm italic tracking-wide leading-relaxed"
+                    style="color: rgba(232,220,190,0.6)"
+                  />
+                </div>
               </div>
             </Show>
           </Show>
@@ -210,10 +262,10 @@ export function DialogScene(props: Props): JSX.Element {
       <Show when={phase() === "typing"}>
         <div class="absolute bottom-8 left-0 right-0 flex justify-center"
              style="animation: fade-up 0.3s ease 0.6s both; opacity: 0">
-          <div class="w-full max-w-[260px]">
+          <div class="w-full max-w-[280px]">
             <DialogueCard
               label="Skip"
-              subtitle="reveal all [⇧↵]"
+              subtitle={<><ShiftEnterKeys /><span class="mx-1.5" style="color: rgba(201,168,76,0.15)">|</span><ArrowDownKey /></>}
               index={1}
               selected={false}
               onSelect={reveal}

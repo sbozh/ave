@@ -2,7 +2,7 @@ import { type JSX, createSignal, Show } from "solid-js";
 
 interface Props {
   label:     string;
-  subtitle:  string;
+  subtitle:  string | JSX.Element;
   index:     number;
   selected:  boolean;
   free?:     boolean;
@@ -55,11 +55,11 @@ export function DialogueCard(props: Props): JSX.Element {
           </div>
         }
       >
-        <div class="flex items-baseline gap-4">
+        <div class="flex items-center gap-4">
           <span class="font-cinzel text-sm text-gold tracking-widest whitespace-nowrap">
             {props.label}
           </span>
-          <span class="font-body text-xs text-muted truncate">
+          <span class="font-body text-xs text-muted flex items-center gap-1">
             {props.subtitle}
           </span>
         </div>

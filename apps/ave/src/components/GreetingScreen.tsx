@@ -1,5 +1,5 @@
-import { createSignal, Show, type JSX } from "solid-js";
-import { confirmName } from "../state/session";
+import { createSignal, onMount, Show, type JSX } from "solid-js";
+import { confirmName, session } from "../state/session";
 import { TRANSITION } from "../animations/config";
 
 const WHAT_IS_THIS = `AVE is a command interface for an AI governance system.
@@ -10,6 +10,12 @@ export function GreetingScreen(): JSX.Element {
   const [input, setInput]         = createSignal("");
   const [exiting, setExiting]     = createSignal(false);
   const [showInfo, setShowInfo]   = createSignal(false);
+  let inputRef: HTMLInputElement | undefined;
+
+  onMount(() => {
+    if (session.currentSwipe === 0)
+      setTimeout(() => inputRef?.focus(), 50);
+  });
 
   function confirm() {
     if (exiting()) return;
@@ -30,13 +36,13 @@ export function GreetingScreen(): JSX.Element {
         </h1>
 
         <input
+          ref={inputRef}
           class="ave-input font-cinzel text-lg w-full max-w-[260px] text-center pb-1"
           placeholder="Peregrini"
           maxLength={24}
           onInput={e => setInput(e.currentTarget.value)}
           onKeyDown={e => { if (e.key === "Enter") confirm(); }}
           onBlur={confirm}
-          autofocus
         />
 
         <p class="font-body text-xs italic text-muted tracking-wide text-center"

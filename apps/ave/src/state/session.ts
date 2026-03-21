@@ -45,3 +45,11 @@ export function prevSwipe() {
 export function nextSwipe() {
   setSession("currentSwipe", s => Math.min(session.maxSwipe, s + 1));
 }
+
+/** Set swipe index directly — used by scroll/carousel, no maxSwipe gate */
+export function setSwipe(index: number) {
+  setSession(s => ({
+    currentSwipe: index,
+    maxSwipe:     Math.max(s.maxSwipe, index),
+  }));
+}

@@ -17,7 +17,8 @@ export function CardsScreen(): JSX.Element {
   const cardRefs: HTMLDivElement[] = [];
 
   onMount(() => {
-    setTimeout(() => cardRefs[0]?.focus(), TRANSITION.focusDeferMs);
+    if (session.currentSwipe >= 1)
+      setTimeout(() => cardRefs[0]?.focus(), TRANSITION.focusDeferMs);
   });
 
   function handleSelect(value: string) {

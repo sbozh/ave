@@ -61,12 +61,12 @@ export function GreetingScreen(): JSX.Element {
 
     // Skip event
     if (result.skipped) {
-      msgs.push({ role: "event", speaker: "ave", content: "dialog skipped" });
+      msgs.push({ role: "event", speaker: "action", content: "dialog skipped" });
     }
 
     // Trigger event + trigger lines
     if (result.triggerFired) {
-      msgs.push({ role: "event", speaker: "ave", content: `${name} thinking` });
+      msgs.push({ role: "event", speaker: "user", content: `I'm thinking...` });
       for (const line of TRIGGER_SCRIPT) {
         msgs.push({ role: line.speaker === "ave" ? "ave" : "user", speaker: line.speaker, content: line.text });
       }
@@ -78,7 +78,7 @@ export function GreetingScreen(): JSX.Element {
     }
 
     // Session opened
-    msgs.push({ role: "ave", speaker: "ave", content: `Session opened for ${name}.` });
+    msgs.push({ role: "ave", speaker: "event", content: `Session opened for ${name}.` });
 
     recordActHistory(0, msgs);
     setExiting(true);

@@ -108,8 +108,11 @@ export function DialogScene(props: Props): JSX.Element {
   }
 
   function fireTrigger(): void {
-    if (triggerFired || !props.triggerScript?.length || phase() !== "waiting" || stopped) return;
+    if (triggerFired || !props.triggerScript?.length || phase() !== "waiting") return;
     triggerFired = true;
+    stopped = false;
+    clearInterval(countInterval);
+    setCountdown(CONTINUE_SEC);
     const trigger = props.triggerScript;
     const startIdx = props.script.length;
     batch(() => {
@@ -137,7 +140,8 @@ export function DialogScene(props: Props): JSX.Element {
   }
 
   onMount(() => {
-    document.addEventListener("keydown", handleKey);
+    // Defer listener to avoid catching the Enter that triggered this scene
+    setTimeout(() => document.addEventListener("keydown", handleKey), 50);
     beginLine(0);
   });
 

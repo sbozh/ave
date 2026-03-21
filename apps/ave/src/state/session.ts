@@ -33,7 +33,10 @@ export function actLabel(act: number): string {
 
 const [session, setSession] = createStore<SessionState>({
   speakers: {
-    ave:  "Kagurame",
+    ave:  "AVE",
+    kagurame: "Kagurame",
+    action: "Action",
+    event: "Event"
   },
   name:       "",
   messages:   [],

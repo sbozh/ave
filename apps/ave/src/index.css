@@ -74,7 +74,8 @@ html, body, #root {
   border: 1px solid #2A2D3A;
   border-left: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, transform 0.15s ease;
+  outline: none;
   overflow: hidden;
 }
 .card::before {
@@ -87,11 +88,13 @@ html, body, #root {
   background: #C9A84C;
   transition: background 0.15s ease;
 }
-.card:hover {
+.card:focus,
+.card:focus-within {
   background: rgba(232, 168, 56, 0.06);
   transform: translateX(2px);
 }
-.card:hover::before {
+.card:focus::before,
+.card:focus-within::before {
   background: #E8A838;
 }
 .card:active {

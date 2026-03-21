@@ -15,13 +15,32 @@ export function App(): JSX.Element {
   const [selected, setSelected] = createSignal<string | null>(null);
   const [executed, setExecuted] = createSignal(false);
 
+  // Refs to each card element for programmatic focus
+  const cardRefs: HTMLDivElement[] = [];
+
+  function confirmName() {
+    if (!name().trim()) return;
+    setNameSet(true);
+    setTimeout(() => { cardRefs[0]?.focus(); }, 50);
+  }
+
   function handleSelect(value: string) {
     setSelected(value);
-    // Brief delay for visual feedback, then "execute"
     setTimeout(() => setExecuted(true), 280);
   }
 
-  const greeting = () => name().trim() ? `Ave, ${name()}` : "Ave,";
+  function handleCardKeyDown(e: KeyboardEvent, index: number) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      cardRefs[(index + 1) % CARDS.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      cardRefs[(index - 1 + CARDS.length) % CARDS.length]?.focus();
+    } else if (e.key === "Enter") {
+      const card = CARDS[index];
+      if (!card.free && card.label) handleSelect(card.label);
+    }
+  }
 
   return (
     <div class="vignette relative min-h-screen flex flex-col items-center justify-center px-4">
@@ -37,7 +56,6 @@ export function App(): JSX.Element {
         <div class="flex flex-col items-center gap-4"
              style="animation: fade-up 0.5s ease both">
 
-          {/* Laurel + Ave title */}
           <div class="flex flex-col items-center gap-1">
             <LaurelWatermark />
             <h1 class="font-cinzel text-4xl font-semibold text-gold tracking-widest -mt-2"
@@ -46,20 +64,18 @@ export function App(): JSX.Element {
             </h1>
           </div>
 
-          {/* Name input — hidden once confirmed */}
           <Show when={!nameSet()}>
             <input
               class="ave-input font-cinzel text-lg w-full max-w-[260px] text-center pb-1"
               placeholder="enter your name"
               maxLength={24}
               onInput={e => setName(e.currentTarget.value)}
-              onKeyDown={e => { if (e.key === "Enter" && name().trim()) setNameSet(true); }}
-              onBlur={() => { if (name().trim()) setNameSet(true); }}
+              onKeyDown={e => { if (e.key === "Enter") confirmName(); }}
+              onBlur={confirmName}
               autofocus
             />
           </Show>
 
-          {/* Subline */}
           <p class="font-body text-xs italic text-muted tracking-wide text-center"
              style="animation: fade-up 0.5s ease 0.15s both; opacity: 0">
             The empire remembers only what is stored.
@@ -80,9 +96,7 @@ export function App(): JSX.Element {
           fallback={
             <div class="flex flex-col items-center gap-3 py-6"
                  style="animation: fade-up 0.3s ease both">
-              <p class="font-cinzel text-gold tracking-widest text-sm">
-                {selected()}
-              </p>
+              <p class="font-cinzel text-gold tracking-widest text-sm">{selected()}</p>
               <p class="font-body text-xs text-muted italic">executing...</p>
             </div>
           }
@@ -95,8 +109,10 @@ export function App(): JSX.Element {
                   subtitle={card.subtitle}
                   index={i() + 1}
                   selected={selected() === card.label}
-                  free={card.free}
+free={card.free}
                   onSelect={handleSelect}
+                  onKeyDown={(e) => handleCardKeyDown(e, i())}
+                  ref={(el) => { cardRefs[i()] = el; }}
                 />
               )}
             </For>
@@ -105,7 +121,6 @@ export function App(): JSX.Element {
 
       </div>
 
-      {/* Version */}
       <span class="fixed bottom-4 right-5 font-body text-[10px] text-muted tracking-widest z-10">
         v0.0.1
       </span>

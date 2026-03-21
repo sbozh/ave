@@ -1,7 +1,7 @@
 # AVE — Makefile
 # All commands route through bun + turbo
 
-.PHONY: install build dev test lint clean memo see oktavian
+.PHONY: install build dev test lint clean cowork memo see oktavian
 
 install:
 	bun install
@@ -24,8 +24,14 @@ clean:
 
 # --- AVE commands ---
 
+cowork:
+	bun run packages/ave/src/index.ts cowork
+
 memo:
 	bun run packages/ave/src/index.ts memo $(ARGS)
+
+memo-preview:
+	bun run packages/ave/src/index.ts memo cowork --preview
 
 see:
 	bun run packages/ave/src/index.ts see

@@ -35,3 +35,23 @@ This loads `.ave/gov/FRUMENTARIUS.md` → follows the chain.
 - Assume context from previous sessions (check memo)
 - Act outside granted imperium scope
 - Store anything without memo
+- Modify `.ave/gov/*.md` files to record state — state lives in SQLite only
+- Let governance files grow large — each file covers one domain, split when scope blurs
+
+## File Discipline
+
+Governance files are **source**, not state. Agents read them, never write back.
+SQLite (`.ave/memo.db`) is the operational index.
+
+Split a `.ave/gov/` file when:
+- It exceeds one clear domain
+- Entries span unrelated decisions
+- A new scope (avatar, package, feature) emerges
+
+File → scope mapping:
+```
+.ave/gov/DECISIONS.md       → scope: gov     (empire-wide decisions)
+.ave/gov/orders/*.md        → scope: orders  (agreed law, immutable)
+avatars/<name>/ME.md        → scope: <name>  (avatar identity)
+packages/<name>/...         → scope: packages/<name>
+```

@@ -19,10 +19,10 @@ Each entry:
 **Scout:** oKtavian + Agrippa
 **Finding:** Bun + SolidJS + Alpine.js + TailwindCSS. No React. No Next.js.
 **Decision:** Adopted as empire stack.
-**Stored:** Pending memo init.
+**Stored:** memo.db
 
 ## 2026-03-12 — Repo Structure
 **Scout:** oKtavian + Agrippa
 **Finding:** Monorepo with packages/, apps/, avatars/, .ave/gov/ structure.
 **Decision:** Fresh repo. No migration from draft.
-**Stored:** Pending memo init.
+**Stored:** memo.db

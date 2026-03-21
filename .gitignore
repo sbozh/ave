@@ -3,6 +3,9 @@ dist/
 .turbo/
 bun.lock
 
+*.local.json
+**/*.local.json
+
 # AVE runtime
 .ave/memo.db
 

@@ -4,19 +4,19 @@ export type MessageRole = "user" | "ave" | "event";
 
 export interface Message {
   role:    MessageRole;
+  speaker: () => string;   // reactive accessor — reads from session state
   content: string;
   act:     number;
 }
 
 export interface SessionState {
   name:       string;
+  aveName:    string;
   messages:   Message[];
   currentAct: number;
   maxAct:     number;
   command:    string | null;
 }
-
-export const AVE_NAME = "Kagurame";
 
 export const ACT_NAMES: Record<number, string> = {
   0: "Greeting the Operator",
@@ -31,6 +31,7 @@ export function actLabel(act: number): string {
 
 const [session, setSession] = createStore<SessionState>({
   name:       "",
+  aveName:    "Kagurame",
   messages:   [],
   currentAct: 0,
   maxAct:     0,
@@ -39,9 +40,18 @@ const [session, setSession] = createStore<SessionState>({
 
 export { session };
 
+/** Create a speaker getter for the given role */
+function speakerFor(role: MessageRole): () => string {
+  if (role === "user")  return () => session.name;
+  return () => session.aveName;   // ave + event both show aveName
+}
+
 /** Batch-record messages for a given act */
-export function recordActHistory(act: number, messages: Omit<Message, "act">[]) {
-  setSession("messages", msgs => [...msgs, ...messages.map(m => ({ ...m, act }))]);
+export function recordActHistory(act: number, messages: { role: MessageRole; content: string }[]) {
+  setSession("messages", msgs => [
+    ...msgs,
+    ...messages.map(m => ({ ...m, act, speaker: speakerFor(m.role) })),
+  ]);
 }
 
 export function confirmName(name: string) {

@@ -1,5 +1,5 @@
 import { createMemo, For, type JSX } from "solid-js";
-import { session, AVE_NAME, ACT_NAMES } from "../state/session";
+import { session } from "../state/session";
 import { ActHistory } from "./ActHistory";
 
 export function ChatScreen(): JSX.Element {

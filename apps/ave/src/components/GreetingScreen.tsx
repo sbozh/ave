@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
-import { confirmName, recordActHistory, session, AVE_NAME } from "../state/session";
+import { confirmName, recordActHistory, session } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogScene, type ScriptLine, type CompletionResult } from "./DialogScene";
 import { ActHistory } from "./ActHistory";

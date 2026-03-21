@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, onMount, Show, type JSX } from "solid-js";
-import { session, selectCommand, advanceAct, recordActHistory, AVE_NAME } from "../state/session";
+import { session, selectCommand, advanceAct, recordActHistory } from "../state/session";
 import { TRANSITION } from "../animations/config";
 import { DialogueCard } from "./DialogueCard";
 import { ActHistory } from "./ActHistory";

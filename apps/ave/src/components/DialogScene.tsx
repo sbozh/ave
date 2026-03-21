@@ -107,9 +107,10 @@ export function DialogScene(props: Props): JSX.Element {
   }
 
   function handleKey(e: KeyboardEvent): void {
-    if (e.key !== "Enter" || phase() !== "typing") return;
+    if (e.key !== "Enter") return;
     e.preventDefault();
-    reveal();
+    if (e.shiftKey) { proceed(); return; }
+    if (phase() === "typing") reveal();
   }
 
   onMount(() => {
@@ -150,12 +151,16 @@ export function DialogScene(props: Props): JSX.Element {
       <Show when={phase() === "typing"}>
         <div class="absolute bottom-8 left-0 right-0 flex justify-center"
              style="animation: fade-up 0.3s ease 0.6s both; opacity: 0">
-          <button
-            class="font-body text-[11px] text-muted tracking-widest hover:text-parchment transition-colors duration-150 cursor-pointer bg-transparent border-none"
-            onClick={reveal}
-          >
-            Skip <span class="opacity-40 font-mono text-[10px]">[⇧↵]</span>
-          </button>
+          <div class="w-full max-w-[260px]">
+            <DialogueCard
+              label="Skip"
+              subtitle="reveal all [⇧↵]"
+              index={1}
+              selected={false}
+              onSelect={reveal}
+              onKeyDown={e => { if (e.key === "Enter") reveal(); }}
+            />
+          </div>
         </div>
       </Show>
 

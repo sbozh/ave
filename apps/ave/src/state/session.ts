@@ -9,12 +9,14 @@ export interface SessionState {
   name:         string;
   messages:     Message[];
   currentSwipe: number;
+  maxSwipe:     number;
 }
 
 const [session, setSession] = createStore<SessionState>({
   name:         "",
   messages:     [],
   currentSwipe: 0,
+  maxSwipe:     0,
 });
 
 export { session };
@@ -22,7 +24,7 @@ export { session };
 export function confirmName(name: string) {
   setSession("name", name);
   setSession("messages", msgs => [...msgs, { role: "system", content: `Session opened for ${name}.` }]);
-  setSession("currentSwipe", 1);
+  setSession({ currentSwipe: 1, maxSwipe: 1 });
 }
 
 export function submitAnswer(content: string) {
@@ -30,5 +32,16 @@ export function submitAnswer(content: string) {
 }
 
 export function advanceSwipe() {
-  setSession("currentSwipe", s => s + 1);
+  setSession(s => ({
+    currentSwipe: s.currentSwipe + 1,
+    maxSwipe:     Math.max(s.maxSwipe, s.currentSwipe + 1),
+  }));
+}
+
+export function prevSwipe() {
+  setSession("currentSwipe", s => Math.max(0, s - 1));
+}
+
+export function nextSwipe() {
+  setSession("currentSwipe", s => Math.min(session.maxSwipe, s + 1));
 }

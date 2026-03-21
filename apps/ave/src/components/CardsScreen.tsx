@@ -40,7 +40,7 @@ export function CardsScreen(): JSX.Element {
   }
 
   return (
-    <div class="screen-enter relative z-10 w-full max-w-lg flex flex-col min-h-screen">
+    <div class="screen-enter flex-1 relative z-10 w-full max-w-lg flex flex-col h-full">
 
       {/* Top — name */}
       <div class="pt-10 flex flex-col items-center">

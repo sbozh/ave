@@ -1,14 +1,14 @@
 import { describe, test, expect } from "bun:test";
 import {
-  SwipeEngine,
   SwipeNext,
   SwipePrev,
   SwipeTo,
   Settle,
   EVENTS,
   StageGraphBuilder,
-} from "../index";
-import type { SwipeScript, EngineEvent } from "../index";
+} from "../domain/index";
+import { SwipeEngine } from "../application/index";
+import type { SwipeScript, EngineEvent } from "../domain/index";
 
 // ─── Helpers ───────────────────────────────────────────────────
 

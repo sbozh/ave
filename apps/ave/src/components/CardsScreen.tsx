@@ -4,7 +4,7 @@ import { TRANSITION } from "../animations/config";
 import { DialogueCard } from "./DialogueCard";
 import { ActHistory } from "./ActHistory";
 
-const OPTIONS = [
+export const OPTIONS = [
   { label: "ave claude",   subtitle: "Load governance. Begin session." },
   { label: "ave oKtavian", subtitle: "Address the Emperor directly." },
   { label: "ave Apollo",   subtitle: "Specialist guide — knows all rules, context, and how to use the empire." },
@@ -73,7 +73,11 @@ export function CardsScreen(): JSX.Element {
           <div class="flex-1 flex flex-col w-full overflow-hidden">
             {/* Act history */}
             <div class="flex-1 overflow-y-auto pt-6 pb-4">
-              <ActHistory act={1} />
+              <ActHistory
+                act={1}
+                picked={session.command ?? undefined}
+                options={OPTIONS.map(o => o.label)}
+              />
             </div>
 
             {/* Arrow-down card — advance to memo */}

@@ -1,70 +1,41 @@
 import { For, Show, type JSX } from "solid-js";
-import { session, actLabel, speakerName, speakerRole, type Message, type MessageRole } from "../state/session";
+import { session, actLabel, speakerName, speakerRole, type Message } from "../state/session";
 
-/** Visual style per role */
-const ROLE_STYLE: Record<MessageRole, {
-  name:   string;
-  border: string;
-  bg:     string;
-  text:   string;
-}> = {
+/** Subtle bubble styles — matches DialogScene */
+const BUBBLE = {
   ave: {
-    name:   "rgba(201,168,76,0.6)",
-    border: "rgba(201,168,76,0.18)",
-    bg:     "rgba(201,168,76,0.04)",
-    text:   "rgba(232,220,190,0.7)",
+    name:   "rgba(201,168,76,0.4)",
+    line:   "rgba(201,168,76,0.15)",
+    border: "rgba(201,168,76,0.10)",
+    bg:     "rgba(201,168,76,0.025)",
+    text:   "text-gold",
+    font:   "font-cinzel text-base tracking-wide leading-relaxed",
   },
   user: {
-    name:   "rgba(232,220,190,0.4)",
-    border: "rgba(232,220,190,0.1)",
-    bg:     "rgba(232,220,190,0.025)",
-    text:   "rgba(232,220,190,0.55)",
+    name:   "rgba(232,220,190,0.35)",
+    line:   "rgba(232,220,190,0.1)",
+    border: "rgba(232,220,190,0.08)",
+    bg:     "rgba(232,220,190,0.015)",
+    text:   "rgba(232,220,190,0.6)",
+    font:   "font-body text-sm italic tracking-wide leading-relaxed",
   },
-  event: {
-    name:   "rgba(201,168,76,0.4)",
-    border: "rgba(201,168,76,0.12)",
-    bg:     "rgba(201,168,76,0.03)",
-    text:   "rgba(232,220,190,0.5)",
-  },
-};
-
-function styleFor(speaker: string) {
-  return ROLE_STYLE[speakerRole(speaker)];
-}
-
-/** Alignment: user role → right, ave role → left, event → center */
-function align(speaker: string): "left" | "right" | "center" {
-  const role = speakerRole(speaker);
-  if (role === "user") return "right";
-  if (role === "ave")  return "left";
-  return "center";
-}
-
-function alignClass(a: string) {
-  if (a === "right")  return "items-end";
-  if (a === "center") return "items-center";
-  return "items-start";
-}
-
-function labelDir(a: string) {
-  return a === "right" ? "flex-row-reverse" : "";
-}
-
-function bubbleRadius(a: string) {
-  if (a === "right")  return "rounded-tl-xl rounded-bl-xl rounded-br-sm";
-  if (a === "center") return "rounded-xl";
-  return "rounded-tr-xl rounded-br-xl rounded-bl-sm";
-}
+} as const;
 
 // ── Components ──
 
-interface Props { act: number }
+interface Props {
+  act: number;
+  /** For option screens: the value the user picked */
+  picked?: string;
+  /** All option labels that were available */
+  options?: string[];
+}
 
 export function ActHistory(props: Props): JSX.Element {
   const messages = () => session.messages.filter(m => m.act === props.act);
 
   return (
-    <div class="flex flex-col gap-5 w-full">
+    <div class="flex flex-col gap-4 w-full">
       {/* Act header */}
       <div class="flex items-center gap-3 w-full">
         <div class="h-px flex-1" style="background: rgba(201,168,76,0.15)" />
@@ -77,42 +48,66 @@ export function ActHistory(props: Props): JSX.Element {
 
       <div class="flex flex-col gap-3 px-2 min-w-0">
         <For each={messages()}>
-          {(m) => (
-            <Show when={speakerRole(m.speaker) !== "event"} fallback={<EventLine msg={m} />}>
-              <ChatBubble msg={m} />
-            </Show>
-          )}
+          {(m) => {
+            const role = speakerRole(m.speaker);
+            if (role === "event") return <EventLine msg={m} />;
+            return <ChatBubble msg={m} />;
+          }}
         </For>
       </div>
+
+      {/* Options recap — show picked vs unpicked */}
+      <Show when={props.options?.length}>
+        <div class="flex flex-col gap-2 px-2">
+          <For each={props.options}>
+            {(opt) => {
+              const isPicked = () => opt === props.picked;
+              return (
+                <div class="px-4 py-2.5 rounded-xl"
+                     style={`
+                       background: rgba(201,168,76,0.025);
+                       border: 1px solid rgba(201,168,76,${isPicked() ? "0.15" : "0.06"});
+                       opacity: ${isPicked() ? 1 : 0.5};
+                     `}>
+                  <span class="font-cinzel text-sm tracking-widest"
+                        style={`color: rgba(201,168,76,${isPicked() ? "0.7" : "0.35"})`}>
+                    {opt}
+                  </span>
+                </div>
+              );
+            }}
+          </For>
+        </div>
+      </Show>
     </div>
   );
 }
 
 function ChatBubble(props: { msg: Message }): JSX.Element {
-  const a     = () => align(props.msg.speaker);
-  const style = () => styleFor(props.msg.speaker);
-  const name  = () => speakerName(props.msg.speaker);
+  const role = () => speakerRole(props.msg.speaker);
+  const isUser = () => role() === "user";
+  const s = () => isUser() ? BUBBLE.user : BUBBLE.ave;
+  const name = () => speakerName(props.msg.speaker);
 
   return (
-    <div class={`flex flex-col gap-1.5 min-w-0 ${alignClass(a())}`}>
-      <div class={`flex items-center gap-2 ${labelDir(a())}`}>
+    <div class={`flex flex-col gap-1.5 min-w-0 ${isUser() ? "items-end" : "items-start"}`}>
+      <div class={`flex items-center gap-2 ${isUser() ? "flex-row-reverse" : ""}`}>
         <span class="font-cinzel text-[8px] tracking-[0.4em] uppercase"
-              style={`color: ${style().name}`}>
+              style={`color: ${s().name}`}>
           {name()}
         </span>
-        <div class="h-px w-6" style={`background: ${style().border}`} />
+        <div class="h-px w-8" style={`background: ${s().line}`} />
       </div>
 
       <div
-        class={`max-w-[88%] px-4 py-3 overflow-hidden ${bubbleRadius(a())}`}
-        style={`
-          background: ${style().bg};
-          border: 1px solid ${style().border};
-          box-shadow: 0 1px 8px rgba(0,0,0,0.15);
-        `}
+        class={`max-w-[88%] px-4 py-2.5 ${isUser()
+          ? "rounded-tl-xl rounded-bl-xl rounded-br-sm text-right"
+          : "rounded-tr-xl rounded-br-xl rounded-bl-sm"
+        }`}
+        style={`background: ${s().bg}; border: 1px solid ${s().border}`}
       >
-        <p class={`font-body text-sm leading-relaxed ${a() === "right" ? "text-right italic" : a() === "center" ? "text-center" : ""}`}
-           style={`color: ${style().text}`}>
+        <p class={s().font}
+           style={isUser() ? `color: ${s().text}` : undefined}>
           {props.msg.content}
         </p>
       </div>
@@ -121,21 +116,20 @@ function ChatBubble(props: { msg: Message }): JSX.Element {
 }
 
 function EventLine(props: { msg: Message }): JSX.Element {
-  const style = () => styleFor(props.msg.speaker);
-  const name  = () => speakerName(props.msg.speaker);
+  const name = () => speakerName(props.msg.speaker);
 
   return (
     <div class="flex flex-col gap-1 w-full">
       <div class="flex items-center gap-3 w-full">
-        <div class="h-px flex-1" style={`background: ${style().border}`} />
+        <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
         <span class="font-cinzel text-[7px] tracking-[0.35em] uppercase whitespace-nowrap"
-              style={`color: ${style().name}; opacity: 0.6`}>
+              style="color: rgba(201,168,76,0.35)">
           {name()}
         </span>
-        <div class="h-px flex-1" style={`background: ${style().border}`} />
+        <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
       </div>
       <p class="font-body text-xs italic leading-relaxed text-center"
-         style={`color: ${style().text}; opacity: 0.5`}>
+         style="color: rgba(232,220,190,0.45)">
         {props.msg.content}
       </p>
     </div>

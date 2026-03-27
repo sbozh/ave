@@ -212,6 +212,25 @@ export function DialogScene(props: Props): JSX.Element {
         {(line, i) => (
           <Show when={i() < activeLines()}>
 
+            {/* Event role — center, fade in fully (no typing) */}
+            <Show when={speakerRole(line.speaker) === "event"}>
+              <div class="flex flex-col gap-1 w-full"
+                   style="animation: fade-up 0.5s ease both">
+                <div class="flex items-center gap-3 w-full">
+                  <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
+                  <span class="font-cinzel text-[7px] tracking-[0.35em] uppercase whitespace-nowrap"
+                        style="color: rgba(201,168,76,0.35)">
+                    {speakerName(line.speaker)}
+                  </span>
+                  <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
+                </div>
+                <p class="font-body text-xs italic leading-relaxed text-center"
+                   style="color: rgba(232,220,190,0.45)">
+                  {line.text}
+                </p>
+              </div>
+            </Show>
+
             {/* Ave role — left, with subtle bubble */}
             <Show when={speakerRole(line.speaker) === "ave"}>
               <div class="flex flex-col items-start gap-1.5 w-full"

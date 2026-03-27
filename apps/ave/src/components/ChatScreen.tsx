@@ -1,6 +1,7 @@
 import { createMemo, For, type JSX } from "solid-js";
 import { session } from "../state/session";
 import { ActHistory } from "./ActHistory";
+import { OPTIONS } from "./CardsScreen";
 
 export function ChatScreen(): JSX.Element {
   const acts = createMemo(() => {
@@ -29,7 +30,15 @@ export function ChatScreen(): JSX.Element {
       {/* All act histories */}
       <div class="flex-1 overflow-y-auto flex flex-col gap-8 pb-8 px-1">
         <For each={acts()}>
-          {(act) => <ActHistory act={act} />}
+          {(act) => (
+            <ActHistory
+              act={act}
+              {...(act === 1 ? {
+                picked: session.command ?? undefined,
+                options: OPTIONS.map(o => o.label),
+              } : {})}
+            />
+          )}
         </For>
       </div>
 

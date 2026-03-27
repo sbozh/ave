@@ -1,4 +1,4 @@
-import { Show, type JSX } from "solid-js";
+import { type JSX } from "solid-js";
 import { session, prevAct, nextAct } from "./state/session";
 import { useGlobalKeys } from "./hooks/useGlobalKeys";
 import { useCarousel } from "./hooks/useCarousel";
@@ -26,19 +26,17 @@ export function App(): JSX.Element {
           <GreetingScreen />
         </div>
 
-        <Show when={session.maxAct >= 1}>
-          <div class="carousel-slide px-4">
-            <PhaseBar step={2} total={PHASE_STEPS} />
-            <CardsScreen />
-          </div>
-        </Show>
+        <div class="carousel-slide px-4"
+             style={`visibility: ${session.maxAct >= 1 ? "visible" : "hidden"}`}>
+          <PhaseBar step={2} total={PHASE_STEPS} />
+          <CardsScreen />
+        </div>
 
-        <Show when={session.maxAct >= 2}>
-          <div class="carousel-slide px-4">
-            <PhaseBar step={3} total={PHASE_STEPS} />
-            <ChatScreen />
-          </div>
-        </Show>
+        <div class="carousel-slide px-4"
+             style={`visibility: ${session.maxAct >= 2 ? "visible" : "hidden"}`}>
+          <PhaseBar step={3} total={PHASE_STEPS} />
+          <ChatScreen />
+        </div>
 
       </div>
 

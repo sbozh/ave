@@ -16,12 +16,13 @@ export interface Message {
 export type MessageInput = Omit<Message, "act">;
 
 export interface SessionState {
-  speakers:   Record<string, SpeakerDef>;
-  name:       string;
-  messages:   Message[];
-  currentAct: number;
-  maxAct:     number;
-  command:    string | null;
+  speakers:    Record<string, SpeakerDef>;
+  name:        string;
+  messages:    Message[];
+  currentAct:  number;
+  maxAct:      number;
+  settledAct:  number;   // only updates after scroll transition finishes
+  command:     string | null;
 }
 
 export const ACT_NAMES: Record<number, string> = {
@@ -42,11 +43,12 @@ const [session, setSession] = createStore<SessionState>({
     user:     { name: "Peregrini", role: "user" },
     action:   { name: "Action",    role: "event" },
   },
-  name:       "",
-  messages:   [],
-  currentAct: 0,
-  maxAct:     0,
-  command:    null,
+  name:        "",
+  messages:    [],
+  currentAct:  0,
+  maxAct:      0,
+  settledAct:  0,
+  command:     null,
 });
 
 export { session };
@@ -110,4 +112,9 @@ export function setAct(index: number) {
     currentAct: index,
     maxAct:     Math.max(s.maxAct, index),
   }));
+}
+
+/** Called after scroll transition finishes — ratchets up only */
+export function settleAct(index: number) {
+  setSession("settledAct", a => Math.max(a, index));
 }

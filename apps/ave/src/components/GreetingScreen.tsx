@@ -25,7 +25,7 @@ export function GreetingScreen(): JSX.Element {
   const [exiting, setExiting]       = createSignal(false);
   const [showInfo, setShowInfo]     = createSignal(false);
   const [dialogActive, setDialogActive] = createSignal(false);
-  const completed = createMemo(() => session.maxAct >= 1);
+  const completed = createMemo(() => session.settledAct >= 1);
   let inputRef: HTMLInputElement | undefined;
 
   onMount(() => {

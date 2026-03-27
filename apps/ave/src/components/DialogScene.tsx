@@ -1,5 +1,5 @@
 import { batch, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
-import { speakerName, speakerRole } from "../state/session";
+import { speakerName, speakerRole } from "../script";
 import { DialogueCard } from "./DialogueCard";
 import { ShiftEnterKeys, ArrowDownKey } from "./KeyCap";
 import { MagicText } from "./MagicText";

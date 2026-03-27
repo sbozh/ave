@@ -1,5 +1,6 @@
-import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
-import { confirmName, recordActHistory, session, msg } from "../state/session";
+import { createSignal, onMount, Show, type JSX } from "solid-js";
+import { useSwipeEngine, useSettled } from "@ave/swipes/solid";
+import { STAGES, ConfirmName, msg } from "../script";
 import { TRANSITION } from "../animations/config";
 import { DialogScene, type ScriptLine, type CompletionResult } from "./DialogScene";
 import { ActHistory } from "./ActHistory";
@@ -21,15 +22,17 @@ const TRIGGER_SCRIPT: ScriptLine[] = [
 ];
 
 export function GreetingScreen(): JSX.Element {
+  const { dispatch, state } = useSwipeEngine();
+  const settled = useSettled();
   const [input, setInput]           = createSignal("");
   const [exiting, setExiting]       = createSignal(false);
   const [showInfo, setShowInfo]     = createSignal(false);
   const [dialogActive, setDialogActive] = createSignal(false);
-  const completed = createMemo(() => session.settledAct >= 1);
+  const completed = () => state.currentStage !== STAGES.GREET && settled();
   let inputRef: HTMLInputElement | undefined;
 
   onMount(() => {
-    if (session.currentAct === 0 && !completed())
+    if (state.currentStage === STAGES.GREET)
       setTimeout(() => inputRef?.focus(), 50);
   });
 
@@ -40,59 +43,53 @@ export function GreetingScreen(): JSX.Element {
       setDialogActive(true);
       return;
     }
-    // Direct name entry — record act 0 history
-    recordActHistory(0, [
-      msg("kagurame", "Ave, …?"),
-      msg("user", trimmed),
-      msg("action", `Session opened for ${trimmed}.`),
-    ]);
     setExiting(true);
-    setTimeout(() => confirmName(trimmed), TRANSITION.screenSwapMs);
+    setTimeout(() => {
+      dispatch(
+        ConfirmName(trimmed, [
+          msg("kagurame", "Ave, …?"),
+          msg("user", trimmed),
+          msg("action", `Session opened for ${trimmed}.`),
+        ]),
+      );
+    }, TRANSITION.screenSwapMs);
   }
 
   function handleDialogComplete(result: CompletionResult) {
     const name = result.freeText?.trim() || "Peregrini";
-    const msgs = [];
+    const msgs: ReturnType<typeof msg>[] = [];
 
-    // Record all intro script lines
     for (const line of INTRO_SCRIPT) {
       msgs.push(msg(line.speaker, line.text));
     }
-
     if (result.skipped) {
       msgs.push(msg("action", "dialog skipped"));
     }
-
     if (result.triggerFired) {
       msgs.push(msg("user", "I'm thinking..."));
       for (const line of TRIGGER_SCRIPT) {
         msgs.push(msg(line.speaker, line.text));
       }
     }
-
     if (result.freeText?.trim()) {
       msgs.push(msg("user", result.freeText.trim()));
     }
-
     msgs.push(msg("action", `Session opened for ${name}.`));
 
-    recordActHistory(0, msgs);
     setExiting(true);
-    setTimeout(() => confirmName(name), TRANSITION.screenSwapMs);
+    setTimeout(() => dispatch(ConfirmName(name, msgs)), TRANSITION.screenSwapMs);
   }
 
   return (
     <div class="relative z-10 flex-1 flex flex-col items-center w-full max-w-lg">
       <Show when={!completed()} fallback={
-        /* Completed view — full act history */
         <div class="flex-1 flex flex-col w-full pt-10 pb-8 overflow-y-auto">
-          <ActHistory act={0} />
+          <ActHistory stageId={STAGES.GREET} />
         </div>
       }>
         <div class={`flex-1 flex flex-col items-center w-full pt-24 ${dialogActive() ? "justify-start" : "justify-center"}`}
              style="animation: fade-up 0.5s ease">
 
-          {/* Main content */}
           <div class={`flex flex-col items-center gap-4 w-full ${exiting() ? "greeting-exit" : ""}`}>
             <Show when={!dialogActive()} fallback={
               <DialogScene script={INTRO_SCRIPT} triggerScript={TRIGGER_SCRIPT} onComplete={handleDialogComplete} />
@@ -119,7 +116,6 @@ export function GreetingScreen(): JSX.Element {
             </Show>
           </div>
 
-          {/* What is this — bottom, hidden during dialog */}
           <Show when={!dialogActive()}>
             <div class="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-3"
                  style="animation: fade-up 0.4s ease 0.4s both">

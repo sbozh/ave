@@ -1,19 +1,31 @@
 import { createMemo, For, type JSX } from "solid-js";
-import { session } from "../state/session";
+import { useSwipeEngine } from "@ave/swipes/solid";
+import { STAGES, type GreetData, type SelectData, type Message } from "../script";
 import { ActHistory } from "./ActHistory";
 import { OPTIONS } from "./CardsScreen";
 
 export function ChatScreen(): JSX.Element {
-  const acts = createMemo(() => {
-    const seen = new Set<number>();
-    for (const m of session.messages) seen.add(m.act);
-    return [...seen].sort((a, b) => a - b);
+  const { state, engine } = useSwipeEngine();
+
+  const greetData  = () => state.stageData[STAGES.GREET] as GreetData | undefined;
+  const selectData = () => state.stageData[STAGES.SELECT] as SelectData | undefined;
+
+  /** Collect all messages across stages, in stage order. */
+  const stagesWithMessages = createMemo(() => {
+    const result: { stageId: string; index: number }[] = [];
+    for (let i = 0; i < engine.stageIds.length; i++) {
+      const id = engine.stageIds[i];
+      const data = state.stageData[id] as { messages?: Message[] } | undefined;
+      if (data?.messages?.length) {
+        result.push({ stageId: id, index: i });
+      }
+    }
+    return result;
   });
 
   return (
     <div class="flex-1 relative z-10 w-full max-w-lg flex flex-col h-full overflow-hidden">
 
-      {/* Header */}
       <div class="pt-10 pb-6 flex flex-col items-center gap-3 shrink-0">
         <div class="flex items-center gap-3 w-full">
           <div class="h-px flex-1" style="background: rgba(201,168,76,0.15)" />
@@ -23,18 +35,17 @@ export function ChatScreen(): JSX.Element {
         </div>
         <p class="font-body text-[10px] italic tracking-wide"
            style="color: rgba(232,220,190,0.3)">
-          session record — {session.name}
+          session record — {greetData()?.name ?? ""}
         </p>
       </div>
 
-      {/* All act histories */}
       <div class="flex-1 overflow-y-auto flex flex-col gap-8 pb-8 px-1">
-        <For each={acts()}>
-          {(act) => (
+        <For each={stagesWithMessages()}>
+          {(entry) => (
             <ActHistory
-              act={act}
-              {...(act === 1 ? {
-                picked: session.command ?? undefined,
+              stageId={entry.stageId}
+              {...(entry.stageId === STAGES.SELECT ? {
+                picked: selectData()?.command,
                 options: OPTIONS.map(o => o.label),
               } : {})}
             />

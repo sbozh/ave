@@ -1,7 +1,7 @@
 import { For, Show, type JSX } from "solid-js";
-import { session, actLabel, speakerName, speakerRole, type Message } from "../state/session";
+import { useSwipeEngine } from "@ave/swipes/solid";
+import { speakerName, speakerRole, stageLabel, type Message } from "../script";
 
-/** Subtle bubble styles — matches DialogScene */
 const BUBBLE = {
   ave: {
     name:   "rgba(201,168,76,0.4)",
@@ -21,27 +21,29 @@ const BUBBLE = {
   },
 } as const;
 
-// ── Components ──
-
 interface Props {
-  act: number;
-  /** For option screens: the value the user picked */
+  stageId: string;
   picked?: string;
-  /** All option labels that were available */
   options?: string[];
 }
 
 export function ActHistory(props: Props): JSX.Element {
-  const messages = () => session.messages.filter(m => m.act === props.act);
+  const { state, engine } = useSwipeEngine();
+
+  const messages = () => {
+    const data = state.stageData[props.stageId] as { messages?: Message[] } | undefined;
+    return data?.messages ?? [];
+  };
+
+  const stageIndex = () => engine.stageIds.indexOf(props.stageId);
 
   return (
     <div class="flex flex-col gap-4 w-full">
-      {/* Act header */}
       <div class="flex items-center gap-3 w-full">
         <div class="h-px flex-1" style="background: rgba(201,168,76,0.15)" />
         <span class="font-cinzel text-[10px] tracking-[0.3em] uppercase"
               style="color: rgba(201,168,76,0.5)">
-          {actLabel(props.act)}
+          {stageLabel(props.stageId, stageIndex())}
         </span>
         <div class="h-px flex-1" style="background: rgba(201,168,76,0.15)" />
       </div>
@@ -56,7 +58,6 @@ export function ActHistory(props: Props): JSX.Element {
         </For>
       </div>
 
-      {/* Options recap — show picked vs unpicked */}
       <Show when={props.options?.length}>
         <div class="flex flex-col gap-2 px-2">
           <For each={props.options}>

@@ -46,3 +46,15 @@ export { parseInline } from "./inline";
 // Compiler
 export { compile, findNode, findNodes, hasInput, getInputNames } from "./compiler";
 export type { CompiledScroll } from "./compiler";
+
+// Resolution API
+export {
+  resolveMemoSlot,
+  resolveMemoSlotRaw,
+  clearMemoSlot,
+  queryMemo,
+  closeFreeBlock,
+  findAllMemos,
+  findAllFreeBlocks,
+  findOpenFreeBlocks,
+} from "./resolve";

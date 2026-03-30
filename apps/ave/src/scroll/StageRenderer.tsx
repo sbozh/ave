@@ -5,7 +5,7 @@ import type { StageNode, ContentNode, HeadingNode, DialogueNode, CardsNode, Memo
 import { findNode, findNodes, hasInput } from "@ave/scroll-parser";
 import type { StageData } from "./types";
 import { InlineRenderer } from "./InlineRenderer";
-import { SubmitStage } from "./commands";
+import { SubmitStage, SubmitFree } from "./commands";
 import { speakerName } from "./speakers";
 import { TRANSITION } from "../animations/config";
 import { DialogScene, type ScriptLine, type CompletionResult } from "../components/DialogScene";
@@ -244,10 +244,12 @@ function CardsStageView(props: {
   allVars: () => Record<string, string>;
   isCompleted: () => boolean;
 }): JSX.Element {
-  const { dispatch, engine, state } = useSwipeEngine();
+  const { dispatch, engine } = useSwipeEngine();
   const stageData = useStageData<StageData>(props.stage.id);
   const [executing, setExecuting] = createSignal(false);
+  const [freeMode, setFreeMode] = createSignal(false);
   const executed = () => !!stageData()?.values?.command;
+  const hasFreeExchange = () => !!stageData()?.values?.freeText;
   const cardRefs: HTMLDivElement[] = [];
   let arrowRef: HTMLDivElement | undefined;
 
@@ -258,7 +260,7 @@ function CardsStageView(props: {
 
   onMount(() => {
     setTimeout(
-      () => (executed() ? arrowRef : cardRefs[0])?.focus(),
+      () => (executed() || hasFreeExchange() ? arrowRef : cardRefs[0])?.focus(),
       TRANSITION.focusDeferMs,
     );
   });
@@ -279,6 +281,17 @@ function CardsStageView(props: {
       setExecuting(false);
       setTimeout(() => arrowRef?.focus(), 80);
     }, TRANSITION.cardSelectMs);
+  }
+
+  function handleFreeSubmit(text: string) {
+    dispatch(SubmitFree(
+      props.stage.id,
+      text,
+      [
+        { speaker: "user", content: text },
+        { speaker: "action", content: "free exchange opened." },
+      ],
+    ));
   }
 
   const allItems = () => props.cards.items;
@@ -309,7 +322,7 @@ function CardsStageView(props: {
       </Show>
 
       <Show
-        when={!executed()}
+        when={!executed() && !hasFreeExchange()}
         fallback={
           <div class="flex-1 flex flex-col w-full overflow-hidden">
             <div class="flex-1 overflow-y-auto pt-6 pb-4">
@@ -318,8 +331,24 @@ function CardsStageView(props: {
                 picked={stageData()?.values?.command}
                 options={props.cards.items.filter((c) => !c.free).map((c) => c.label)}
               />
+              {/* Show free exchange text if submitted */}
+              <Show when={hasFreeExchange()}>
+                <div class="px-4 py-3 mt-4 rounded-xl"
+                     style="background: rgba(232,220,190,0.015); border: 1px solid rgba(232,220,190,0.08)">
+                  <p class="font-body text-sm italic tracking-wide leading-relaxed"
+                     style="color: rgba(232,220,190,0.6)">
+                    {stageData()?.values?.freeText}
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 w-full mt-3 px-2">
+                  <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
+                  <span class="font-cinzel text-[7px] tracking-[0.35em] uppercase"
+                        style="color: rgba(201,168,76,0.3)">awaiting agent</span>
+                  <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
+                </div>
+              </Show>
             </div>
-            <Show when={nextStageId()}>
+            <Show when={nextStageId() && executed()}>
               <div class="pb-8 pt-2 flex flex-col gap-2">
                 <div
                   ref={(el) => { arrowRef = el; }}
@@ -339,24 +368,92 @@ function CardsStageView(props: {
           </div>
         }
       >
-        <div class="mt-auto pb-8 flex flex-col gap-2">
-          <For each={allItems()}>
-            {(card, i) => (
-              <DialogueCard
-                label={card.label}
-                subtitle={card.subtitle}
-                index={i() + 1}
-                selected={false}
-                free={card.free}
-                onSelect={handleSelect}
-                onKeyDown={(e) => handleKeyDown(e, i())}
-                ref={(el) => { cardRefs[i()] = el; }}
-              />
-            )}
-          </For>
-        </div>
+        {/* Free mode: show text input */}
+        <Show when={freeMode()}>
+          <div class="flex-1 flex flex-col justify-end pb-8 gap-3"
+               style="animation: fade-up 0.35s ease both">
+            <FreeInput
+              onSubmit={handleFreeSubmit}
+              onBack={() => setFreeMode(false)}
+            />
+          </div>
+        </Show>
+
+        {/* Card selection */}
+        <Show when={!freeMode()}>
+          <div class="mt-auto pb-8 flex flex-col gap-2">
+            <For each={allItems()}>
+              {(card, i) => (
+                <DialogueCard
+                  label={card.label}
+                  subtitle={card.subtitle}
+                  index={i() + 1}
+                  selected={false}
+                  free={card.free}
+                  onSelect={(val) => {
+                    if (card.free) {
+                      // {free} card → open free exchange mode
+                      if (val) handleFreeSubmit(val);
+                      else setFreeMode(true);
+                    } else {
+                      handleSelect(val);
+                    }
+                  }}
+                  onKeyDown={(e) => handleKeyDown(e, i())}
+                  ref={(el) => { cardRefs[i()] = el; }}
+                />
+              )}
+            </For>
+          </div>
+        </Show>
       </Show>
     </div>
+  );
+}
+
+/** Inline free text input used when {free} card is selected. */
+function FreeInput(props: {
+  onSubmit: (text: string) => void;
+  onBack: () => void;
+}): JSX.Element {
+  const [text, setText] = createSignal("");
+  let ref: HTMLTextAreaElement | undefined;
+
+  onMount(() => setTimeout(() => ref?.focus(), 50));
+
+  function submit() {
+    const trimmed = text().trim();
+    if (trimmed) props.onSubmit(trimmed);
+  }
+
+  return (
+    <>
+      <textarea
+        ref={ref}
+        class="ave-input font-body text-sm w-full min-h-[80px] p-3 resize-none"
+        placeholder="speak freely..."
+        value={text()}
+        onInput={(e) => setText(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
+          if (e.key === "Escape") props.onBack();
+        }}
+      />
+      <div class="flex gap-2">
+        <button
+          class="card flex-1 px-4 py-2.5 focus:outline-none font-cinzel text-sm text-gold tracking-widest text-center"
+          onClick={submit}
+        >
+          Submit
+        </button>
+        <button
+          class="card px-4 py-2.5 focus:outline-none font-body text-xs text-muted tracking-widest"
+          onClick={props.onBack}
+        >
+          Back
+        </button>
+      </div>
+    </>
   );
 }
 

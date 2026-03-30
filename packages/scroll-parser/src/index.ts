@@ -14,6 +14,15 @@ export type {
   CardsNode,
   CardItem,
   MemoNode,
+  MemoSubBlock,
+  MemoRecord,
+  MemoField,
+  FreeNode,
+  ActNode,
+  PhaseNode,
+  PhasePackEntry,
+  PhaseExpandEntry,
+  CustomNode,
   ListNode,
   InlineNode,
   TextInline,
@@ -22,13 +31,14 @@ export type {
   LinkInline,
   InputExpression,
   VarExpression,
+  BlockParserPlugin,
 } from "./types";
 
 // Tokenizer
-export { tokenize } from "./tokenizer";
+export { tokenize, registerNestedBlock } from "./tokenizer";
 
 // Parser
-export { parse } from "./parser";
+export { parse, createParser, registerBlockParser } from "./parser";
 
 // Inline parser
 export { parseInline } from "./inline";

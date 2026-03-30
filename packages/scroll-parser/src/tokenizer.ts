@@ -12,6 +12,14 @@ const RE = {
   blank:            /^\s*$/,
 };
 
+/** Block types that can contain nested :::sub-blocks (one level). */
+const NESTED_BLOCKS = new Set(["memo"]);
+
+/** Register additional nested block types at runtime. */
+export function registerNestedBlock(name: string): void {
+  NESTED_BLOCKS.add(name);
+}
+
 // ─── Tokenizer ─────────────────────────────────────────────────
 
 export function tokenize(source: string): Token[] {
@@ -21,6 +29,8 @@ export function tokenize(source: string): Token[] {
   let inFrontmatter = false;
   let frontmatterSeen = false;
   let inDirective = false;
+  let directiveDepth = 0; // 0 = top-level directive, 1 = nested sub-block
+  let currentDirective = "";
   let firstContentSeen = false;
 
   for (let i = 0; i < lines.length; i++) {
@@ -43,7 +53,6 @@ export function tokenize(source: string): Token[] {
         tokens.push(tok("frontmatter_end", raw, line));
         continue;
       }
-      // Frontmatter field (key: value)
       const kv = raw.match(/^(\w[\w.-]*):\s*(.*)$/);
       if (kv) {
         tokens.push(tok("frontmatter_field", raw, line, {
@@ -56,11 +65,33 @@ export function tokenize(source: string): Token[] {
 
     // ── Inside directive block ──
     if (inDirective) {
+      // Check for nested directive start (only in blocks that support nesting)
+      if (directiveDepth === 0 && NESTED_BLOCKS.has(currentDirective)) {
+        const nestedStart = raw.match(RE.directiveStart);
+        if (nestedStart) {
+          directiveDepth = 1;
+          // Emit as directive_line — the parser handles sub-block structure
+          tokens.push(tok("directive_line", raw, line));
+          continue;
+        }
+      }
+
+      // Check for directive end
       if (RE.directiveEnd.test(raw)) {
+        if (directiveDepth > 0) {
+          // Closing a nested sub-block
+          directiveDepth = 0;
+          tokens.push(tok("directive_line", raw, line));
+          continue;
+        }
+        // Closing the top-level directive
         inDirective = false;
+        directiveDepth = 0;
+        currentDirective = "";
         tokens.push(tok("directive_end", raw, line));
         continue;
       }
+
       tokens.push(tok("directive_line", raw, line));
       continue;
     }
@@ -77,6 +108,8 @@ export function tokenize(source: string): Token[] {
     const dirMatch = raw.match(RE.directiveStart);
     if (dirMatch) {
       inDirective = true;
+      directiveDepth = 0;
+      currentDirective = dirMatch[1];
       tokens.push(tok("directive_start", raw, line, {
         directive: dirMatch[1],
         modifier: dirMatch[2] ?? "",
@@ -84,7 +117,7 @@ export function tokenize(source: string): Token[] {
       continue;
     }
 
-    // ── Stage break (--- that is NOT frontmatter fence) ──
+    // ── Stage break ──
     if (RE.stageBreak.test(raw)) {
       tokens.push(tok("stage_break", raw, line));
       continue;

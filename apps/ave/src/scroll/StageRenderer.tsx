@@ -1,7 +1,7 @@
 import { createSignal, For, onMount, Show, type JSX } from "solid-js";
 import { useSwipeEngine, useStageData } from "@ave/swipes/solid";
 import { SwipeNext } from "@ave/swipes";
-import type { StageNode, ContentNode, HeadingNode, DialogueNode, CardsNode, MemoNode } from "@ave/scroll-parser";
+import type { StageNode, ContentNode, HeadingNode, DialogueNode, CardsNode, MemoNode, FreeNode, ActNode } from "@ave/scroll-parser";
 import { findNode, findNodes, hasInput } from "@ave/scroll-parser";
 import type { StageData } from "./types";
 import { InlineRenderer } from "./InlineRenderer";
@@ -58,11 +58,25 @@ export function StageRenderer(props: Props): JSX.Element {
     return <MemoStageView stage={props.stage} memo={memo()!} allVars={allVars} />;
   }
 
+  // Check for free blocks or act blocks (standalone stage with mixed content)
+  const hasFree = () => !!findNode(props.stage, "free");
+  const hasAct = () => !!findNode(props.stage, "act");
+
+  if (hasFree() || hasAct()) {
+    return (
+      <div class="flex-1 relative z-10 w-full max-w-lg flex flex-col pt-10 gap-4">
+        <For each={props.stage.children}>
+          {(node) => <ContentRenderer node={node} vars={allVars()} stageId={props.stage.id} />}
+        </For>
+      </div>
+    );
+  }
+
   // Fallback: render raw content
   return (
     <div class="flex-1 relative z-10 w-full max-w-lg flex flex-col pt-10">
       <For each={props.stage.children}>
-        {(node) => <ContentRenderer node={node} vars={allVars()} />}
+        {(node) => <ContentRenderer node={node} vars={allVars()} stageId={props.stage.id} />}
       </For>
     </div>
   );
@@ -402,9 +416,131 @@ function MemoStageView(props: {
   );
 }
 
+// ─── Free Block Renderer ───────────────────────────────────────
+
+function FreeBlockView(props: {
+  node: FreeNode;
+  stageId: string;
+  vars: Record<string, string>;
+}): JSX.Element {
+  const { dispatch, engine } = useSwipeEngine();
+  const stageData = useStageData<StageData>(props.stageId);
+  const [text, setText] = createSignal(props.node.userContent || "");
+  const [submitted, setSubmitted] = createSignal(props.node.closed);
+  let inputRef: HTMLTextAreaElement | undefined;
+
+  const freeData = () => stageData()?.values?.freeText;
+
+  function submit() {
+    const trimmed = text().trim();
+    if (!trimmed) return;
+    setSubmitted(true);
+
+    // Mutate the AST node in-place (open → closed)
+    props.node.userContent = trimmed;
+    props.node.closed = true;
+
+    // Store in engine state
+    const nextId = engine.graph.stages.get(props.stageId)?.transitions.next;
+    if (nextId) {
+      dispatch(SubmitStage(
+        props.stageId,
+        { freeText: trimmed },
+        [
+          { speaker: "user", content: trimmed },
+          { speaker: "action", content: "free exchange submitted." },
+        ],
+        nextId,
+      ));
+    }
+  }
+
+  return (
+    <div class="flex flex-col gap-3 w-full" style="animation: fade-up 0.4s ease both">
+      <Show when={!submitted() && !freeData()} fallback={
+        <div class="flex flex-col gap-2">
+          <div class="px-4 py-3 rounded-xl"
+               style="background: rgba(232,220,190,0.015); border: 1px solid rgba(232,220,190,0.08)">
+            <p class="font-body text-sm italic tracking-wide leading-relaxed"
+               style="color: rgba(232,220,190,0.6)">
+              {freeData() || props.node.userContent}
+            </p>
+          </div>
+          <Show when={props.node.agentSuggestions}>
+            <div class="flex flex-col gap-1.5 px-2">
+              <span class="font-cinzel text-[8px] tracking-[0.4em] uppercase"
+                    style="color: rgba(201,168,76,0.4)">Agent Suggestions</span>
+              <For each={props.node.agentSuggestions!}>
+                {(suggestion) => (
+                  <div class="px-3 py-2 rounded-lg"
+                       style="background: rgba(201,168,76,0.025); border: 1px solid rgba(201,168,76,0.08)">
+                    <p class="font-body text-xs leading-relaxed" style="color: rgba(201,168,76,0.6)">
+                      {suggestion}
+                    </p>
+                  </div>
+                )}
+              </For>
+            </div>
+          </Show>
+        </div>
+      }>
+        <textarea
+          ref={inputRef}
+          class="ave-input font-body text-sm w-full min-h-[80px] p-3 resize-none"
+          placeholder="speak freely..."
+          value={text()}
+          onInput={(e) => setText(e.currentTarget.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
+        />
+        <button
+          class="card px-4 py-2.5 focus:outline-none font-cinzel text-sm text-gold tracking-widest"
+          onClick={submit}
+        >
+          Submit
+        </button>
+      </Show>
+    </div>
+  );
+}
+
+// ─── Act Indicator Renderer ────────────────────────────────────
+
+function ActIndicator(props: { node: ActNode }): JSX.Element {
+  const reqCount = () => props.node.requires.length;
+  // For now, all requirements start at 0 met (will be driven by context store later)
+  const metCount = () => 0;
+  const dots = () => Array.from({ length: reqCount() }, (_, i) => i < metCount());
+
+  return (
+    <div class="flex items-center gap-3 w-full py-2"
+         style="animation: fade-up 0.4s ease both">
+      <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
+      <span class="font-cinzel text-[9px] tracking-[0.3em] uppercase"
+            style="color: rgba(201,168,76,0.4)">
+        ACT: {props.node.name}
+      </span>
+      <Show when={reqCount() > 0}>
+        <span class="flex items-center gap-1">
+          <For each={dots()}>
+            {(met) => (
+              <span class="inline-block w-1.5 h-1.5 rounded-full"
+                    style={`background: rgba(201,168,76,${met ? "0.6" : "0.15"})`} />
+            )}
+          </For>
+          <span class="font-body text-[8px] tracking-wider ml-1"
+                style="color: rgba(201,168,76,0.3)">
+            {metCount()}/{reqCount()}
+          </span>
+        </span>
+      </Show>
+      <div class="h-px flex-1" style="background: rgba(201,168,76,0.12)" />
+    </div>
+  );
+}
+
 // ─── Generic Content Renderer ──────────────────────────────────
 
-function ContentRenderer(props: { node: ContentNode; vars: Record<string, string> }): JSX.Element {
+function ContentRenderer(props: { node: ContentNode; vars: Record<string, string>; stageId?: string }): JSX.Element {
   switch (props.node.type) {
     case "heading":
       return (
@@ -418,6 +554,10 @@ function ContentRenderer(props: { node: ContentNode; vars: Record<string, string
           <InlineRenderer nodes={props.node.children} vars={props.vars} />
         </p>
       );
+    case "free":
+      return <FreeBlockView node={props.node} stageId={props.stageId ?? ""} vars={props.vars} />;
+    case "act":
+      return <ActIndicator node={props.node} />;
     default:
       return <></>;
   }

@@ -14,7 +14,7 @@ export type TokenType =
   | "stage_break"        // ---
   | "heading"            // # ...
   | "text"               // plain text / paragraph
-  | "directive_start"    // :::dialogue, :::cards, :::memo, etc.
+  | "directive_start"    // :::blocktype
   | "directive_end"      // :::
   | "directive_line"     // content inside a directive block
   | "list_item"          // - ...
@@ -30,7 +30,7 @@ export interface Token {
 
 // ─── AST Layer ─────────────────────────────────────────────────
 
-/** Root document — one scroll file. */
+/** Root document — one scroll file = one phase. */
 export interface ScrollDocument {
   type: "scroll";
   config: ScrollConfig;
@@ -49,7 +49,6 @@ export interface ScrollConfig {
 /** One act / swipe — content between two `---` boundaries. */
 export interface StageNode {
   type: "stage";
-  /** Auto-generated: stage-0, stage-1, etc. Override via frontmatter. */
   id: string;
   children: ContentNode[];
   position?: Position;
@@ -63,7 +62,11 @@ export type ContentNode =
   | DialogueNode
   | CardsNode
   | MemoNode
-  | ListNode;
+  | FreeNode
+  | ActNode
+  | PhaseNode
+  | ListNode
+  | CustomNode;
 
 /** # Heading with optional inline expressions. */
 export interface HeadingNode {
@@ -83,7 +86,6 @@ export interface ParagraphNode {
 /** :::dialogue block — scripted conversation lines. */
 export interface DialogueNode {
   type: "dialogue";
-  /** Optional modifier: "trigger" for trigger scripts. */
   modifier?: string;
   lines: DialogueLine[];
   position?: Position;
@@ -104,21 +106,104 @@ export interface CardsNode {
 export interface CardItem {
   label: string;
   subtitle: string;
-  /** true if label is {free} — free text input. */
   free: boolean;
 }
 
-/** :::memo block — query hints for context injection. */
+// ─── Memo ──────────────────────────────────────────────────────
+
+/** :::memo block — context contract with query slots and resolved sub-blocks. */
 export interface MemoNode {
   type: "memo";
+  /** Slot declarations (natural-language queries). */
   queries: string[];
+  /** Resolved sub-blocks injected by CLI. */
+  subBlocks: MemoSubBlock[];
   position?: Position;
+}
+
+/** A typed sub-block inside :::memo (e.g., :::items, :::history). */
+export interface MemoSubBlock {
+  label: string;
+  records: MemoRecord[];
+}
+
+/** Pre-parsed pipe-delimited record. */
+export interface MemoRecord {
+  id: string;
+  fields: MemoField[];
+}
+
+export interface MemoField {
+  key?: string;
+  value: string;
+}
+
+// ─── Free ──────────────────────────────────────────────────────
+
+/** :::free block — live user↔agent exchange. */
+export interface FreeNode {
+  type: "free";
+  /** User-written content (above ---). */
+  userContent: string;
+  /** Agent suggestions (below ---). Null if open/unresolved. */
+  agentSuggestions: string[] | null;
+  /** true if agent has responded (has --- separator). */
+  closed: boolean;
+  position?: Position;
+}
+
+// ─── Act ───────────────────────────────────────────────────────
+
+/** :::act block — scene transition / progression unit. */
+export interface ActNode {
+  type: "act";
+  attrs: Record<string, string>;
+  name: string;
+  fromTier: string;
+  toTier: string;
+  requires: string[];
+  grantsOnComplete: string[];
+  position?: Position;
+}
+
+// ─── Phase ─────────────────────────────────────────────────────
+
+/** :::phase block — context management directive (engine-generated). */
+export interface PhaseNode {
+  type: "phase";
+  attrs: Record<string, string>;
+  keep: string[];
+  drop: string[];
+  pack: PhasePackEntry[];
+  expand: PhaseExpandEntry[];
+  position?: Position;
+}
+
+export interface PhasePackEntry {
+  ref: string;
+  summary: string;
+}
+
+export interface PhaseExpandEntry {
+  label: string;
+  load: string;
 }
 
 /** Unordered list. */
 export interface ListNode {
   type: "list";
   items: string[];
+  position?: Position;
+}
+
+// ─── Custom (extensible) ───────────────────────────────────────
+
+/** Fallback for plugin-registered block types. */
+export interface CustomNode {
+  type: "custom";
+  directive: string;
+  modifier?: string;
+  props: Record<string, unknown>;
   position?: Position;
 }
 
@@ -132,45 +217,50 @@ export type InlineNode =
   | InputExpression
   | VarExpression;
 
-/** Plain text segment. */
 export interface TextInline {
   type: "text";
   value: string;
 }
 
-/** **bold** */
 export interface StrongInline {
   type: "strong";
   children: InlineNode[];
 }
 
-/** *italic* */
 export interface EmphasisInline {
   type: "emphasis";
   children: InlineNode[];
 }
 
-/** [text](url) */
 export interface LinkInline {
   type: "link";
   url: string;
   children: InlineNode[];
 }
 
-/**
- * {input:name, placeholder:"Peregrini"}
- * Renders an interactive input in the UI.
- */
 export interface InputExpression {
   type: "input";
   name: string;
   attrs: Record<string, string>;
 }
 
-/**
- * {name} — variable interpolation from stage data.
- */
 export interface VarExpression {
   type: "var";
   name: string;
+}
+
+// ─── Block Parser Plugin ───────────────────────────────────────
+
+/** Interface for registering custom block parsers. */
+export interface BlockParserPlugin {
+  /** Directive name (e.g., "budget", "inventory"). */
+  name: string;
+  /** Whether this block can contain nested :::sub-blocks (one level). */
+  nested?: boolean;
+  /** Parse the body tokens into an AST node. */
+  parse: (
+    modifier: string | undefined,
+    body: Token[],
+    startLine: number,
+  ) => ContentNode | null;
 }

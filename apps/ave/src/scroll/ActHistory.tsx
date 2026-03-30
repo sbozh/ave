@@ -1,6 +1,9 @@
 import { For, Show, type JSX } from "solid-js";
 import { useSwipeEngine } from "@ave/swipes/solid";
-import { speakerName, speakerRole, stageLabel, type Message } from "../script";
+import type { StageData, StageMessage } from "./types";
+import { speakerName, speakerRole } from "./speakers";
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
 const BUBBLE = {
   ave: {
@@ -31,11 +34,12 @@ export function ActHistory(props: Props): JSX.Element {
   const { state, engine } = useSwipeEngine();
 
   const messages = () => {
-    const data = state.stageData[props.stageId] as { messages?: Message[] } | undefined;
+    const data = state.stageData[props.stageId] as StageData | undefined;
     return data?.messages ?? [];
   };
 
   const stageIndex = () => engine.stageIds.indexOf(props.stageId);
+  const label = () => `ACT ${ROMAN[stageIndex()] ?? stageIndex() + 1}`;
 
   return (
     <div class="flex flex-col gap-4 w-full">
@@ -43,7 +47,7 @@ export function ActHistory(props: Props): JSX.Element {
         <div class="h-px flex-1" style="background: rgba(201,168,76,0.15)" />
         <span class="font-cinzel text-[10px] tracking-[0.3em] uppercase"
               style="color: rgba(201,168,76,0.5)">
-          {stageLabel(props.stageId, stageIndex())}
+          {label()}
         </span>
         <div class="h-px flex-1" style="background: rgba(201,168,76,0.15)" />
       </div>
@@ -84,7 +88,7 @@ export function ActHistory(props: Props): JSX.Element {
   );
 }
 
-function ChatBubble(props: { msg: Message }): JSX.Element {
+function ChatBubble(props: { msg: StageMessage }): JSX.Element {
   const role = () => speakerRole(props.msg.speaker);
   const isUser = () => role() === "user";
   const s = () => isUser() ? BUBBLE.user : BUBBLE.ave;
@@ -99,7 +103,6 @@ function ChatBubble(props: { msg: Message }): JSX.Element {
         </span>
         <div class="h-px w-8" style={`background: ${s().line}`} />
       </div>
-
       <div
         class={`max-w-[88%] px-4 py-2.5 ${isUser()
           ? "rounded-tl-xl rounded-bl-xl rounded-br-sm text-right"
@@ -116,7 +119,7 @@ function ChatBubble(props: { msg: Message }): JSX.Element {
   );
 }
 
-function EventLine(props: { msg: Message }): JSX.Element {
+function EventLine(props: { msg: StageMessage }): JSX.Element {
   const name = () => speakerName(props.msg.speaker);
 
   return (

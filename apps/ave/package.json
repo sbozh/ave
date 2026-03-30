@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@ave/scroll-parser": "workspace:*",
     "@ave/swipes": "workspace:*",
     "solid-js": "^1.8.0"
   },

@@ -1,7 +1,7 @@
 import { createSignal, For, onMount, Show, type JSX } from "solid-js";
 import { useSwipeEngine, useStageData } from "@ave/swipes/solid";
 import { SwipeNext } from "@ave/swipes";
-import type { StageNode, ContentNode, HeadingNode, DialogueNode, CardsNode, MemoNode, FreeNode, ActNode } from "@ave/scroll-parser";
+import type { StageNode, ContentNode, HeadingNode, DialogueNode, CardsNode, MemoNode, FreeNode, ActNode, CustomNode } from "@ave/scroll-parser";
 import { findNode, findNodes, hasInput } from "@ave/scroll-parser";
 import type { StageData } from "./types";
 import { InlineRenderer } from "./InlineRenderer";
@@ -655,7 +655,33 @@ function ContentRenderer(props: { node: ContentNode; vars: Record<string, string
       return <FreeBlockView node={props.node} stageId={props.stageId ?? ""} vars={props.vars} />;
     case "act":
       return <ActIndicator node={props.node} />;
+    case "custom":
+      return <UnknownBlockFallback node={props.node} />;
     default:
       return <></>;
   }
+}
+
+/** Fallback for unregistered :::directive blocks. */
+function UnknownBlockFallback(props: { node: CustomNode }): JSX.Element {
+  return (
+    <div class="flex flex-col gap-2 w-full px-4 py-3 rounded-xl"
+         style="background: rgba(201,168,76,0.015); border: 1px dashed rgba(201,168,76,0.15)">
+      <div class="flex items-center gap-2">
+        <span class="font-cinzel text-[9px] tracking-[0.3em] uppercase"
+              style="color: rgba(201,168,76,0.3)">
+          :::{props.node.directive}
+        </span>
+        <Show when={props.node.modifier}>
+          <span class="font-body text-[8px] tracking-wider"
+                style="color: rgba(201,168,76,0.2)">
+            {props.node.modifier}
+          </span>
+        </Show>
+      </div>
+      <p class="font-body text-[10px] italic" style="color: rgba(232,220,190,0.25)">
+        No renderer for this block type. Build a plugin to display it.
+      </p>
+    </div>
+  );
 }

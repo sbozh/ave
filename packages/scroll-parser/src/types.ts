@@ -104,7 +104,7 @@ export interface CardsNode {
 }
 
 export interface CardAction {
-  type: "copy" | "interrupt";
+  type: "copy" | "interrupt" | "clarify";
   value: string;
 }
 

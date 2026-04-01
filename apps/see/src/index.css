@@ -1,0 +1,153 @@
+@import "./animations/transitions.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Color System v0.1.0 — Marble & Parchment ─────────────── */
+
+:root {
+  --bg:        #12110f;
+  --surface:   #1e1c17;
+  --gold:      #c8a96e;
+  --gold-dim:  rgba(200, 169, 110, 0.4);
+  --gold-glow: rgba(200, 169, 110, 0.15);
+  --amber:     #d4a94e;
+  --parchment: #e8dfc8;
+  --muted:     #7a7260;
+  --border:    #2e2b24;
+  --card-bg:   #1a1814;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--parchment);
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ─── Background layers ─────────────────────────────────────── */
+
+.vignette::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(10, 9, 7, 0.7) 130%);
+  z-index: 0;
+}
+
+.candlelight {
+  position: fixed;
+  bottom: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70vw;
+  height: 50vh;
+  background: radial-gradient(ellipse at center, rgba(200, 169, 110, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: glow-pulse 5s ease-in-out infinite;
+}
+
+.noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: overlay;
+}
+
+/* ─── AVE Input — terminal prompt style ─────────────────────── */
+
+.ave-input {
+  caret-color: var(--gold);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(200, 169, 110, 0.3);
+  outline: none;
+  color: var(--parchment);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  transition: border-color 0.2s ease;
+}
+.ave-input:focus {
+  border-bottom-color: var(--gold);
+}
+.ave-input::placeholder {
+  color: rgba(200, 169, 110, 0.3);
+  font-style: normal;
+}
+
+/* ─── Dialogue card — v0.1.0 ────────────────────────────────── */
+
+.card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  min-height: 72px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.2s ease, transform 0.1s ease;
+  outline: none;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.card:focus,
+.card:focus-within {
+  background: rgba(200, 169, 110, 0.04);
+  box-shadow: inset 3px 0 8px rgba(200, 169, 110, 0.2);
+  transform: translateX(2px);
+}
+.card:hover {
+  background: rgba(200, 169, 110, 0.03);
+  box-shadow: inset 3px 0 8px rgba(200, 169, 110, 0.15);
+}
+.card:active {
+  transform: translateX(1px) scale(0.998);
+}
+.card.selected {
+  background: rgba(200, 169, 110, 0.06);
+  border-left-color: var(--amber);
+  box-shadow: inset 3px 0 12px rgba(200, 169, 110, 0.3);
+}
+
+.card-free {
+  opacity: 0.55;
+  border-left-color: var(--muted);
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease, border-left-color 0.15s ease;
+}
+.card-free:focus-within {
+  opacity: 1;
+  border-left-color: var(--gold);
+}
+
+/* ─── Action stamp (COPY / CLARIFY / INTERRUPT) ─────────────── */
+
+.action-stamp {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+.card:hover .action-stamp,
+.card:focus .action-stamp {
+  color: var(--gold);
+  border-bottom-color: var(--gold-dim);
+}

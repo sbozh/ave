@@ -231,9 +231,9 @@ function parseDialogue(
 
 /** Parse ACTION("value") from subtitle text. Returns [action, remainingSubtitle]. */
 function parseCardAction(subtitle: string): [CardAction | undefined, string] {
-  const actionMatch = subtitle.match(/^(COPY|INTERRUPT)\("([^"]*)"\)\.?\s*(.*)$/);
+  const actionMatch = subtitle.match(/^(COPY|INTERRUPT|CLARIFY)\("([^"]*)"\)\.?\s*(.*)$/);
   if (actionMatch) {
-    const type = actionMatch[1].toLowerCase() as "copy" | "interrupt";
+    const type = actionMatch[1].toLowerCase() as "copy" | "interrupt" | "clarify";
     return [{ type, value: actionMatch[2] }, actionMatch[3].trim()];
   }
   return [undefined, subtitle];

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ave": {
+      "type": "stdio",
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "AVE_ROOT=/via/appia/ave && exec bun run $AVE_ROOT/packages/ave/src/mcp/index.ts"
+      ]
+    }
+  }
+}

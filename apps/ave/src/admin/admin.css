@@ -1,0 +1,211 @@
+/* ─── Admin Shell — Obsidian Forge + AVE ─────────────────────── */
+
+.admin-shell {
+  display: flex;
+  height: 100dvh;
+  background: #0a0a0f;
+  color: #e5e7eb;
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+
+/* ─── Sidebar ────────────────────────────────────────────────── */
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: #111118;
+  border-right: 1px solid #27272a;
+  transition: width 0.2s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.admin-sidebar.open {
+  width: 260px;
+}
+
+.admin-sidebar.closed {
+  width: 48px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px;
+  border-bottom: 1px solid #27272a;
+}
+
+.sidebar-title {
+  font-family: "Cinzel", serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #C9A84C;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.sidebar-toggle {
+  background: none;
+  border: 1px solid #27272a;
+  border-radius: 4px;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 12px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.sidebar-toggle:hover {
+  color: #e5e7eb;
+  border-color: #8b5cf6;
+}
+
+/* ─── Sections ───────────────────────────────────────────────── */
+
+.sidebar-section {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(39, 39, 42, 0.5);
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #6b7280;
+  padding: 0 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.count-badge {
+  font-size: 9px;
+  background: #27272a;
+  color: #8b5cf6;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.count-badge.alert {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+/* ─── Tab Items ──────────────────────────────────────────────── */
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  text-align: left;
+}
+
+.tab-item:hover {
+  background: rgba(139, 92, 246, 0.08);
+  color: #e5e7eb;
+}
+
+.tab-item.active {
+  background: rgba(139, 92, 246, 0.12);
+  color: #e5e7eb;
+}
+
+.tab-item.active .tab-icon {
+  color: #8b5cf6;
+}
+
+.tab-icon {
+  font-size: 10px;
+  color: #4b5563;
+  flex-shrink: 0;
+}
+
+.tab-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-badge {
+  font-size: 9px;
+  background: rgba(201, 168, 76, 0.12);
+  color: #C9A84C;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.tab-port {
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+  color: #4b5563;
+}
+
+/* ─── Apollo ─────────────────────────────────────────────────── */
+
+.apollo-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.05);
+  border-left: 2px solid #f59e0b;
+  margin-bottom: 6px;
+}
+
+.apollo-question {
+  display: block;
+  font-size: 12px;
+  color: #e5e7eb;
+  line-height: 1.4;
+}
+
+.apollo-from {
+  display: block;
+  font-size: 10px;
+  color: #6b7280;
+  margin-top: 4px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ─── Empty States ───────────────────────────────────────────── */
+
+.empty-state {
+  font-size: 11px;
+  color: #4b5563;
+  padding: 6px 10px;
+  font-style: italic;
+}
+
+/* ─── Content Area ───────────────────────────────────────────── */
+
+.admin-content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #0a0a0f;
+}
+
+.root-content {
+  width: 100%;
+  height: 100%;
+}
+
+.lcb-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #0a0a0f;
+}

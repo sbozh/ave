@@ -24,11 +24,14 @@ The empire remembers only what is stored.
 
 # Ave, {name}
 
+:::dialogue
+- kagurame: "I expect you to do a proper greeting for your coding agent."
+- kagurame: "Please type ave claude. I will await his message."
+:::
+
 :::cards
-- ave claude | Load governance. Begin session.
-- ave oKtavian | Address the Emperor directly.
-- ave Apollo | Specialist guide — knows all rules, context, and how to use the empire.
-- {free} | speak freely...
+- I will sync | COPY("claude -w {name}")
+- {free} | INTERRUPT("IS this a game?..")
 :::
 
 ---

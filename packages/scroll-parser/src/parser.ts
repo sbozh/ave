@@ -8,6 +8,7 @@ import type {
   DialogueLine,
   CardsNode,
   CardItem,
+  CardAction,
   MemoNode,
   MemoSubBlock,
   MemoRecord,
@@ -228,6 +229,16 @@ function parseDialogue(
   return { type: "dialogue", modifier, lines, position: posRange(startLine) };
 }
 
+/** Parse ACTION("value") from subtitle text. Returns [action, remainingSubtitle]. */
+function parseCardAction(subtitle: string): [CardAction | undefined, string] {
+  const actionMatch = subtitle.match(/^(COPY|INTERRUPT)\("([^"]*)"\)\.?\s*(.*)$/);
+  if (actionMatch) {
+    const type = actionMatch[1].toLowerCase() as "copy" | "interrupt";
+    return [{ type, value: actionMatch[2] }, actionMatch[3].trim()];
+  }
+  return [undefined, subtitle];
+}
+
 function parseCards(body: Token[], startLine: number): CardsNode {
   const items: CardItem[] = [];
   for (const t of body) {
@@ -236,17 +247,17 @@ function parseCards(body: Token[], startLine: number): CardsNode {
 
     const freeMatch = raw.match(/^\{free\}\s*\|\s*(.*)$/);
     if (freeMatch) {
-      items.push({ label: "", subtitle: freeMatch[1].trim(), free: true });
+      const [action, subtitle] = parseCardAction(freeMatch[1].trim());
+      items.push({ label: "", subtitle: action ? action.value : subtitle, free: true, action });
       continue;
     }
 
     const pipeIdx = raw.indexOf("|");
     if (pipeIdx !== -1) {
-      items.push({
-        label: raw.slice(0, pipeIdx).trim(),
-        subtitle: raw.slice(pipeIdx + 1).trim(),
-        free: false,
-      });
+      const label = raw.slice(0, pipeIdx).trim();
+      const rawSubtitle = raw.slice(pipeIdx + 1).trim();
+      const [action, subtitle] = parseCardAction(rawSubtitle);
+      items.push({ label, subtitle, free: false, action });
     } else {
       items.push({ label: raw.trim(), subtitle: "", free: false });
     }

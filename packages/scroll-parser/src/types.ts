@@ -103,10 +103,16 @@ export interface CardsNode {
   position?: Position;
 }
 
+export interface CardAction {
+  type: "copy" | "interrupt";
+  value: string;
+}
+
 export interface CardItem {
   label: string;
   subtitle: string;
   free: boolean;
+  action?: CardAction;
 }
 
 // ─── Memo ──────────────────────────────────────────────────────

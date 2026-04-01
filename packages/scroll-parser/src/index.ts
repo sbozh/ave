@@ -13,6 +13,7 @@ export type {
   DialogueLine,
   CardsNode,
   CardItem,
+  CardAction,
   MemoNode,
   MemoSubBlock,
   MemoRecord,

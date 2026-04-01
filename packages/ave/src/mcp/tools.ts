@@ -282,13 +282,26 @@ export function registerTools(server: McpServer, projectRoot: string): void {
         });
       }
 
-      // 3. Notify main AVE
-      let registered = false;
+      // 3. Notify main AVE — capture response with session/tab IDs
+      let notifyResult = null;
       if (lcbPort > 0) {
-        registered = await notifyMainAve(ave_host, sessionId, session_name, lcbPort);
+        notifyResult = await notifyMainAve(ave_host, sessionId, session_name, lcbPort);
+      }
+      const registered = notifyResult?.registered ?? false;
+
+      // 4. Store registration data from main AVE in local DB
+      if (notifyResult) {
+        insertEvent(db, {
+          session_id: sessionId,
+          phase_id: null,
+          type: "update",
+          status: "working",
+          summary: `REGISTERED with main AVE: session=${notifyResult.session_id} tab=:${notifyResult.lcb_port} at=${notifyResult.registered_at}`,
+          context_used: null,
+        });
       }
 
-      // 4. Write session.env in worktree
+      // 5. Write session.env in worktree (includes main AVE registration data)
       const envPath = join(dbPath, "..", "session.env");
       writeFileSync(envPath, [
         `SESSION_ID=${sessionId}`,
@@ -297,12 +310,13 @@ export function registerTools(server: McpServer, projectRoot: string): void {
         `LCB_PORT=${lcbPort}`,
         `AVE_HOST=${ave_host}`,
         `REGISTERED=${registered}`,
+        `REGISTERED_AT=${notifyResult?.registered_at ?? ""}`,
         `DB_PATH=${dbPath}`,
         `STATUS=open`,
         "",
       ].join("\n"));
 
-      // 5. Track LCB session
+      // 6. Track LCB session
       lcbSessions.set(sessionId, {
         session_id: sessionId,
         session_name,
@@ -324,6 +338,7 @@ export function registerTools(server: McpServer, projectRoot: string): void {
             lcb_url: lcbPort > 0 ? `http://localhost:${lcbPort}` : null,
             ave_host,
             registered,
+            registered_at: notifyResult?.registered_at ?? null,
             db_path: dbPath,
           }),
         }],

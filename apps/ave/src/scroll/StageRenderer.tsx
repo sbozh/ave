@@ -390,6 +390,10 @@ function CardsStageView(props: {
                   index={i() + 1}
                   selected={false}
                   free={card.free}
+                  action={card.action ? {
+                    ...card.action,
+                    value: card.action.value.replace(/\{(\w+)\}/g, (_, k) => props.allVars()[k] ?? `{${k}}`),
+                  } : undefined}
                   onSelect={(val) => {
                     if (card.free) {
                       // {free} card → open free exchange mode

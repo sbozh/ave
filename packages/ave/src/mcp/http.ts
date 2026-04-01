@@ -176,16 +176,25 @@ export function spawnLcbVite(worktreePath: string, port: number): ChildProcess {
   return child;
 }
 
+export interface NotifyResult {
+  registered: boolean;
+  session_id: string;
+  session_name: string;
+  lcb_port: number;
+  registered_at: string;
+}
+
 /**
  * Notify main AVE that an LCB has spawned.
  * POST $AVE_HOST/api/notify/:sessionCode/tab
+ * Returns the registration data from main AVE (session + tab IDs) for local DB storage.
  */
 export async function notifyMainAve(
   aveHost: string,
   sessionId: string,
   sessionName: string,
   lcbPort: number,
-): Promise<boolean> {
+): Promise<NotifyResult | null> {
   try {
     const url = `${aveHost}/api/notify/${encodeURIComponent(sessionId)}/tab`;
     const resp = await fetch(url, {
@@ -193,10 +202,10 @@ export async function notifyMainAve(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session_id: sessionId, session_name: sessionName, lcb_port: lcbPort }),
     });
-    return resp.ok;
+    if (!resp.ok) return null;
+    return await resp.json() as NotifyResult;
   } catch {
-    // Main AVE might not be running — non-fatal
     console.error(`[ave_claude] Failed to notify main AVE at ${aveHost}`);
-    return false;
+    return null;
   }
 }

@@ -467,13 +467,26 @@ export function registerTools(server: McpServer, projectRoot: string): void {
       context: z.string().optional().describe("Relevant context for the question"),
     },
     async ({ session_id, mode, question, context }) => {
-      if (mode === "guide") {
-        // Notify user that AI needs guidance
-        // Find the session's DB
-        const active = sessions.get(session_id);
-        const lcb = lcbSessions.get(session_id);
-        const db = active?.db ?? null;
+      // Check if root session exists
+      const active = sessions.get(session_id);
+      const lcb = lcbSessions.get(session_id);
+      if (!active && !lcb) {
+        return {
+          content: [{
+            type: "text" as const,
+            text: JSON.stringify({
+              error: "root_unavailable",
+              session_id,
+              message: "No active session found. Call ave_oKtavian or ave_init first to establish a root session.",
+            }),
+          }],
+          isError: true,
+        };
+      }
 
+      const db = active?.db ?? null;
+
+      if (mode === "guide") {
         if (db) {
           insertEvent(db, {
             session_id,
@@ -522,9 +535,8 @@ export function registerTools(server: McpServer, projectRoot: string): void {
       meanwhileQuestions.set(mwId, mw);
 
       // Log it — this event will be purged when resolved
-      const active = sessions.get(session_id);
-      if (active?.db) {
-        insertEvent(active.db, {
+      if (db) {
+        insertEvent(db, {
           session_id,
           phase_id: null,
           type: "meanwhile",

@@ -1,0 +1,16 @@
+{
+  "name": "@ave/state",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "bun test",
+    "build": "echo '@ave/state: no build (consumed as TS source)'"
+  },
+  "devDependencies": {
+    "@ave/typescript-config": "workspace:*",
+    "bun-types": "latest"
+  }
+}

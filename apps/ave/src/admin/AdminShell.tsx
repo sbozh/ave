@@ -1,64 +1,41 @@
-import { createSignal, createResource, For, Show, type JSX, type ParentProps } from "solid-js";
+/**
+ * AdminShell — Slack-like sidebar + content area.
+ *
+ * Reads from @ave/state via the Solid.js reactive binding.
+ * All mutations go through dispatch(). The store is the mediator.
+ */
 
-interface LcbSession {
-  session_id: string;
-  session_name: string;
-  lcb_port: number;
-  registered_at: string;
-}
-
-interface ApolloNotification {
-  session_id: string;
-  question: string;
-  context: string | null;
-  received_at: string;
-}
-
-async function fetchSessions(): Promise<LcbSession[]> {
-  const resp = await fetch("/api/sessions");
-  const data = await resp.json();
-  return data.sessions ?? [];
-}
-
-async function fetchApollo(): Promise<ApolloNotification[]> {
-  const resp = await fetch("/api/apollo");
-  const data = await resp.json();
-  return data.notifications ?? [];
-}
+import { For, Show, onMount, onCleanup, type JSX, type ParentProps } from "solid-js";
+import { useAveState, useIframeUrl, dispatch } from "./useAveStore";
+import { initStore, startPolling } from "../store";
 
 export function AdminShell(props: ParentProps): JSX.Element {
-  const [sessions, { refetch: refetchSessions }] = createResource(fetchSessions);
-  const [apollo, { refetch: refetchApollo }] = createResource(fetchApollo);
-  const [activeTab, setActiveTab] = createSignal<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = createSignal(true);
+  const state = useAveState();
+  const iframeUrl = useIframeUrl();
+  let stopPolling: (() => void) | undefined;
 
-  // Poll for updates
-  setInterval(() => { refetchSessions(); refetchApollo(); }, 3000);
-
-  const activeSession = () => sessions()?.find(s => s.session_id === activeTab());
-  const iframeUrl = () => {
-    const s = activeSession();
-    return s ? `http://localhost:${s.lcb_port}` : null;
-  };
+  onMount(async () => {
+    await initStore();
+    stopPolling = startPolling();
+  });
+  onCleanup(() => { stopPolling?.(); });
 
   return (
     <div class="admin-shell">
-      {/* Sidebar */}
-      <aside class={`admin-sidebar ${sidebarOpen() ? "open" : "closed"}`}>
+      <aside class={`admin-sidebar ${state().sidebarOpen ? "open" : "closed"}`}>
         <div class="sidebar-header">
           <span class="sidebar-title">AVE</span>
-          <button class="sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen())}>
-            {sidebarOpen() ? "\u2190" : "\u2192"}
+          <button class="sidebar-toggle" onClick={() => dispatch({ type: "sidebar:toggle" })}>
+            {state().sidebarOpen ? "\u2190" : "\u2192"}
           </button>
         </div>
 
-        <Show when={sidebarOpen()}>
-          {/* oKtavian root */}
+        <Show when={state().sidebarOpen}>
           <div class="sidebar-section">
-            <div class="section-label">Root</div>
+            <div class="section-label">Avatars</div>
             <button
-              class={`tab-item ${activeTab() === null ? "active" : ""}`}
-              onClick={() => setActiveTab(null)}
+              class={`tab-item ${state().activeTab === null ? "active" : ""}`}
+              onClick={() => dispatch({ type: "session:select", sessionId: null })}
             >
               <span class="tab-icon">&#9670;</span>
               <span class="tab-name">oKtavian</span>
@@ -66,17 +43,16 @@ export function AdminShell(props: ParentProps): JSX.Element {
             </button>
           </div>
 
-          {/* LCB Sessions */}
           <div class="sidebar-section">
             <div class="section-label">
               Sessions
-              <span class="count-badge">{sessions()?.length ?? 0}</span>
+              <span class="count-badge">{state().sessions.length}</span>
             </div>
-            <For each={sessions()} fallback={<div class="empty-state">No active LCBs</div>}>
+            <For each={state().sessions} fallback={<div class="empty-state">No active LCBs</div>}>
               {(session) => (
                 <button
-                  class={`tab-item ${activeTab() === session.session_id ? "active" : ""}`}
-                  onClick={() => setActiveTab(session.session_id)}
+                  class={`tab-item ${state().activeTab === session.session_id ? "active" : ""}`}
+                  onClick={() => dispatch({ type: "session:select", sessionId: session.session_id })}
                 >
                   <span class="tab-icon">&#9671;</span>
                   <span class="tab-name">{session.session_name}</span>
@@ -86,17 +62,16 @@ export function AdminShell(props: ParentProps): JSX.Element {
             </For>
           </div>
 
-          {/* Apollo Notifications */}
           <div class="sidebar-section">
             <div class="section-label">
               Apollo
-              <Show when={(apollo()?.length ?? 0) > 0}>
-                <span class="count-badge alert">{apollo()?.length}</span>
+              <Show when={state().apollo.length > 0}>
+                <span class="count-badge alert">{state().apollo.length}</span>
               </Show>
             </div>
-            <For each={apollo()} fallback={<div class="empty-state">No notifications</div>}>
+            <For each={state().apollo} fallback={<div class="empty-state">No notifications</div>}>
               {(notif) => (
-                <div class="apollo-item">
+                <div class="apollo-item" onClick={() => dispatch({ type: "apollo:dismiss", id: notif.id })}>
                   <span class="apollo-question">{notif.question}</span>
                   <span class="apollo-from">{notif.session_id}</span>
                 </div>
@@ -106,16 +81,15 @@ export function AdminShell(props: ParentProps): JSX.Element {
         </Show>
       </aside>
 
-      {/* Content area */}
       <main class="admin-content">
         <Show
-          when={activeTab() !== null && iframeUrl()}
+          when={iframeUrl()}
           fallback={<div class="root-content">{props.children}</div>}
         >
           <iframe
             src={iframeUrl()!}
             class="lcb-iframe"
-            title={activeSession()?.session_name ?? "LCB"}
+            title={state().sessions.find(s => s.session_id === state().activeTab)?.session_name ?? "LCB"}
           />
         </Show>
       </main>

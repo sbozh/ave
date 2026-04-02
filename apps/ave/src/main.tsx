@@ -1,6 +1,6 @@
 import { render } from "solid-js/web";
-import { App } from "./App";
 import { AdminShell } from "./admin/AdminShell";
+import { Greeting } from "./admin/Greeting";
 import "./index.css";
 import "./admin/admin.css";
 
@@ -9,6 +9,6 @@ if (!root) throw new Error("Root element not found");
 
 render(() => (
   <AdminShell>
-    <App />
+    <Greeting />
   </AdminShell>
 ), root);

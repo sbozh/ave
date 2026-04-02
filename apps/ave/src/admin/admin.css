@@ -209,3 +209,114 @@
   border: none;
   background: #0a0a0f;
 }
+
+/* ─── Greeting Screen ───────────────────────────────────────── */
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 48px 24px;
+  position: relative;
+}
+
+.greeting-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 420px;
+}
+
+/* ─── Avatar ─── */
+
+.greeting-avatar {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 168, 76, 0.35);
+  background: radial-gradient(circle at 40% 35%, #1a1a24 0%, #0f0f17 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 40px rgba(201, 168, 76, 0.06),
+    0 0 80px rgba(139, 92, 246, 0.04);
+  flex-shrink: 0;
+}
+
+.greeting-avatar-letter {
+  font-family: "Cinzel", serif;
+  font-size: 56px;
+  font-weight: 700;
+  color: #C9A84C;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* ─── Speech ─── */
+
+.greeting-speech {
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: #9ca3af;
+  text-align: center;
+  margin: 0;
+}
+
+/* ─── Name Form ─── */
+
+.greeting-form {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.greeting-ave {
+  font-family: "Cinzel", serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #C9A84C;
+  letter-spacing: 0.05em;
+}
+
+.greeting-input {
+  font-size: 20px;
+  width: 200px;
+  padding: 4px 0;
+  letter-spacing: 0.03em;
+}
+
+.greeting-hint {
+  font-size: 11px;
+  color: #4b5563;
+  font-style: italic;
+  margin-top: -16px;
+}
+
+/* ─── Footer ─── */
+
+.greeting-footer {
+  position: absolute;
+  bottom: 32px;
+  font-size: 12px;
+  color: #4b5563;
+  margin: 0;
+}
+
+.greeting-link {
+  color: #6b7280;
+  text-decoration: underline;
+  text-decoration-color: rgba(107, 114, 128, 0.4);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.greeting-link:hover {
+  color: #C9A84C;
+  text-decoration-color: rgba(201, 168, 76, 0.5);
+}

@@ -49,7 +49,8 @@ async function pollSessions(): Promise<void> {
     const data = await resp.json();
     const sessions = (data.sessions ?? []).map((s: any) => ({
       ...s,
-      see: s.see ?? `http://localhost:${s.lcb_port}`,
+      provider: s.provider ?? "see",
+      providerHost: s.providerHost ?? `http://localhost:${s.lcb_port}`,
     }));
     store.dispatch({ type: "session:sync", sessions });
   } catch {}

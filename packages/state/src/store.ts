@@ -51,7 +51,7 @@ export interface AveState {
 export function activeIframeUrl(state: ReadonlyAveState): string | null {
   if (!state.activeTab) return null;
   const session = state.sessions.find(s => s.session_id === state.activeTab);
-  return session?.see ?? null;
+  return session?.providerHost ?? null;
 }
 
 /** Readonly projection for consumers. */

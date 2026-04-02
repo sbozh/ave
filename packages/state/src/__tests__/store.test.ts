@@ -6,7 +6,8 @@ const session: LcbSession = {
   session_id: "lcb-1",
   session_name: "test-session",
   lcb_port: 3101,
-  see: "http://localhost:3101",
+  provider: "see",
+  providerHost: "http://localhost:3101",
   registered_at: "2026-04-01T00:00:00Z",
 };
 

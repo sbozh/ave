@@ -15,8 +15,10 @@ export interface LcbSession {
   session_id: string;
   session_name: string;
   lcb_port: number;
-  /** URL to the LCB's "see" frontend (iframe target). */
-  see: string;
+  /** LCB app name — which frontend this worktree uses (e.g. "see", "fight", "dashboard"). */
+  provider: string;
+  /** Iframe target URL for this LCB's frontend. */
+  providerHost: string;
   registered_at: string;
 }
 

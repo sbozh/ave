@@ -66,6 +66,9 @@ export interface ActiveSession {
   tabPort: number;
   provider: string;
   providerHost: string;
+  /** Governance role — Roman title or freestyle avatar name. Undefined = peregrini (system default). Set during first phase. */
+  role?: string;
+  pid?: number;
   db: import("bun:sqlite").Database;
   server?: ReturnType<typeof import("bun").serve>;
 }

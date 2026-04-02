@@ -36,8 +36,9 @@ export function registerTools(server: McpServer, projectRoot: string): void {
       session_id: z.string().describe("Session ID, e.g. cc-1743370000"),
       session_name: z.string().describe("Session name from -w flag"),
       tab_port: z.number().int().describe("Tab port from -t flag"),
+      pid: z.number().int().optional().describe("Process ID to kill on ave_close"),
     },
-    async ({ session_id, session_name, tab_port }) => {
+    async ({ session_id, session_name, tab_port, pid }) => {
       // 1. Detect interrupted sessions from previous runs
       const interrupted = findInterruptedSessions(projectRoot);
 
@@ -104,6 +105,7 @@ export function registerTools(server: McpServer, projectRoot: string): void {
           tabPort: tab_port,
           provider: "ave",
           providerHost: `http://localhost:${tab_port}`,
+          pid,
           db,
           server: httpServer,
         });
@@ -228,7 +230,12 @@ export function registerTools(server: McpServer, projectRoot: string): void {
       // 4. Stop HTTP server (if present — oKtavian sessions don't have one)
       active.server?.stop();
 
-      // 5. Close DB and remove from active map
+      // 5. Kill process if pid was registered
+      if (active.pid) {
+        try { process.kill(active.pid); } catch {}
+      }
+
+      // 6. Close DB and remove from active map
       active.db.close();
       sessions.delete(session_id);
 
@@ -417,6 +424,8 @@ export function registerTools(server: McpServer, projectRoot: string): void {
         tabPort: 5173,
         provider: "oKtavian",
         providerHost: ave_host,
+        role: "emperor",
+        pid: viteProcess?.pid,
         db,
       });
 
@@ -459,7 +468,7 @@ export function registerTools(server: McpServer, projectRoot: string): void {
   // ---- ave_apollo ----
   server.tool(
     "ave_apollo",
-    "Guidance tool. Call when confused about how the system works — notifies user with instructions. Also handles 'meanwhile questions' that get completely purged from LCB after resolution.",
+    "Guidance tool. Required params: session_id, mode ('guide' or 'meanwhile'), question. Use mode='guide' when confused — notifies user. Use mode='meanwhile' for temporary questions that get purged from LCB after resolution.",
     {
       session_id: z.string().describe("Active session ID"),
       mode: z.enum(["guide", "meanwhile"]).describe("'guide' = request help/notify user. 'meanwhile' = temporary question that gets deleted after answer."),
@@ -557,6 +566,81 @@ export function registerTools(server: McpServer, projectRoot: string): void {
           }),
         }],
       };
+    },
+  );
+
+  // ---- ave_context ----
+  server.tool(
+    "ave_context",
+    "Retrieve current session context. Fetches GET providerHost/context for main sessions, GET ave_host/api/context for LCBs. Returns role, events, apollo state.",
+    {
+      session_id: z.string().optional().describe("Session ID. If omitted, uses the first active session."),
+    },
+    async ({ session_id }) => {
+      // Find the session
+      let active: ActiveSession | undefined;
+      let lcb: LcbSession | undefined;
+
+      if (session_id) {
+        active = sessions.get(session_id);
+        lcb = lcbSessions.get(session_id);
+      } else {
+        // First active session
+        active = sessions.values().next().value ?? undefined;
+        if (!active) lcb = lcbSessions.values().next().value ?? undefined;
+      }
+
+      if (!active && !lcb) {
+        return {
+          content: [{
+            type: "text" as const,
+            text: JSON.stringify({ error: "no_session", message: "No active session. Call ave_oKtavian or ave_claude first." }),
+          }],
+          isError: true,
+        };
+      }
+
+      // Determine fetch URL
+      const url = active
+        ? (active.provider === "oKtavian" ? `${active.providerHost}/api/context` : `${active.providerHost}/context`)
+        : `${lcb!.ave_host}/api/context`;
+
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
+        const context = await resp.json();
+
+        // Enrich with role from session
+        const role = active?.role ?? undefined;
+        const sid = active?.id ?? lcb!.session_id;
+        const name = active?.name ?? lcb!.session_name;
+
+        return {
+          content: [{
+            type: "text" as const,
+            text: JSON.stringify({
+              session_id: sid,
+              session_name: name,
+              role: role ?? "peregrini",
+              ...context,
+            }),
+          }],
+        };
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        return {
+          content: [{
+            type: "text" as const,
+            text: JSON.stringify({
+              session_id: active?.id ?? lcb!.session_id,
+              role: active?.role ?? "peregrini",
+              provider_offline: true,
+              error: errMsg,
+            }),
+          }],
+          isError: true,
+        };
+      }
     },
   );
 

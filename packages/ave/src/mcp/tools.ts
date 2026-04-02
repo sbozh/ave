@@ -102,6 +102,8 @@ export function registerTools(server: McpServer, projectRoot: string): void {
           id: session_id,
           name: session_name,
           tabPort: tab_port,
+          provider: "ave",
+          providerHost: `http://localhost:${tab_port}`,
           db,
           server: httpServer,
         });
@@ -223,8 +225,8 @@ export function registerTools(server: McpServer, projectRoot: string): void {
         // Best effort
       }
 
-      // 4. Stop HTTP server
-      active.server.stop();
+      // 4. Stop HTTP server (if present — oKtavian sessions don't have one)
+      active.server?.stop();
 
       // 5. Close DB and remove from active map
       active.db.close();
@@ -408,7 +410,17 @@ export function registerTools(server: McpServer, projectRoot: string): void {
         });
       }
 
-      // 3. Write session.env
+      // 3. Register in sessions map so ave_apollo can find it
+      sessions.set(sessionId, {
+        id: sessionId,
+        name: "oKtavian",
+        tabPort: 5173,
+        provider: "oKtavian",
+        providerHost: ave_host,
+        db,
+      });
+
+      // 4. Write session.env
       const envPath = join(dbPath, "..", "session.env");
       writeFileSync(envPath, [
         `SESSION_ID=${sessionId}`,
@@ -420,7 +432,7 @@ export function registerTools(server: McpServer, projectRoot: string): void {
         "",
       ].join("\n"));
 
-      // 4. List any existing LCB sessions for the admin view
+      // 5. List any existing LCB sessions for the admin view
       const activeLcbs = Array.from(lcbSessions.values()).map(s => ({
         session_id: s.session_id,
         session_name: s.session_name,

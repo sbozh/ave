@@ -64,8 +64,10 @@ export interface ActiveSession {
   id: string;
   name: string;
   tabPort: number;
+  provider: string;
+  providerHost: string;
   db: import("bun:sqlite").Database;
-  server: ReturnType<typeof import("bun").serve>;
+  server?: ReturnType<typeof import("bun").serve>;
 }
 
 // ---- CSP Types ----

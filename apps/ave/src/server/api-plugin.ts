@@ -93,6 +93,23 @@ export function aveApiPlugin(): Plugin {
           return;
         }
 
+        // GET /api/context — full admin context for MCP consumers
+        if (req.method === "GET" && req.url === "/api/context") {
+          const sessions = Array.from(lcbRegistry.values());
+          res.writeHead(200, {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          });
+          res.end(JSON.stringify({
+            role: "oKtavian",
+            sessions,
+            apollo: apolloNotifications,
+            lcb_count: sessions.length,
+            apollo_pending: apolloNotifications.length,
+          }));
+          return;
+        }
+
         // GET /api/sessions — list all registered LCBs
         if (req.method === "GET" && req.url === "/api/sessions") {
           const sessions = Array.from(lcbRegistry.values());

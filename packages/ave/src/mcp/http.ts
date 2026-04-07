@@ -51,6 +51,10 @@ export function startHttpServer(port: number) {
         return handleMe();
       }
 
+      if (req.method === "GET" && url.pathname === "/context") {
+        return handleContext();
+      }
+
       if (req.method === "GET" && url.pathname === "/events") {
         return handleEvents(url);
       }
@@ -94,6 +98,28 @@ function handleMe(): Response {
       ? { type: latest.type, status: latest.status, summary: latest.summary, at: latest.created_at }
       : null,
     phases: phases.map((p) => ({ id: p.id, name: p.name, owner: p.owner, chapter: p.chapter, status: p.status })),
+  });
+}
+
+function handleContext(): Response {
+  if (!tabState) {
+    return json({ error: "no active session" }, 503);
+  }
+
+  const session = getSession(tabState.db, tabState.sessionId);
+  const latest = getLatestEvent(tabState.db, tabState.sessionId);
+  const phases = getPhases(tabState.db, tabState.sessionId);
+  const events = tabState.db.prepare(
+    "SELECT type, status, summary, created_at FROM session_events WHERE session_id = ? ORDER BY id DESC LIMIT 20"
+  ).all(tabState.sessionId) as Pick<SessionEventRow, "type" | "status" | "summary" | "created_at">[];
+
+  return json({
+    session_id: tabState.sessionId,
+    session_name: tabState.sessionName,
+    status: session?.status ?? "unknown",
+    latest: latest ? { type: latest.type, status: latest.status, summary: latest.summary } : null,
+    events,
+    phases: phases.map(p => ({ id: p.id, name: p.name, owner: p.owner, status: p.status })),
   });
 }
 

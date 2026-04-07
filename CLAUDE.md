@@ -38,6 +38,30 @@ This loads `.ave/gov/FRUMENTARIUS.md` → follows the chain.
 - Modify `.ave/gov/*.md` files to record state — state lives in SQLite only
 - Let governance files grow large — each file covers one domain, split when scope blurs
 
+## CSP — Context Session Protocol
+
+```
+ave oKtavian         → spawns main app (Vite :5173), root context
+ave claude           → MCP tool, registers LCB worktree, spawns apps/see on :31xx
+ave apollo           → guidance/meanwhile questions
+```
+
+Architecture:
+- `packages/state`  — @ave/state. Platform-agnostic event bus + store. The Rome.
+- `packages/ave/src/mcp/` — 7 MCP tools (ave_init, ave_update, ave_close, ave_claude, ave_oKtavian, ave_apollo, ave_apollo_resolve)
+- `apps/ave`        — main admin app. Sidebar + iframe. Uses @ave/state via SolidJS binding.
+- `apps/see`        — default LCB (Local Context Box). Spawned per worktree on :31xx.
+
+LCB = the frontend a worktree gets. `apps/see` is the default one.
+Any app can be an LCB — a game fight screen, a dashboard, a code editor.
+The worktree owns its LCB. Main app iframes it via `session.see` URL.
+- `.mcp.json`       — MCP server config (stdio, bun run packages/ave/src/mcp/index.ts)
+
+Test flow:
+1. `cd apps/ave && bunx vite` — starts main app
+2. In another tab: `claude -w NAME -p 'Use ave_claude tool: session_name="NAME", worktree_path="'"$(pwd)"'"'`
+3. LCB registers with main app → appears in sidebar → iframe shows apps/see
+
 ## File Discipline
 
 Governance files are **source**, not state. Agents read them, never write back.

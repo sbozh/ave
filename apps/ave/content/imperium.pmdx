@@ -3,15 +3,21 @@ text: Imperium
 :::
 
 :::paragraph
-text: Permission to act freely within a defined scope. An agent with Imperium over a package can edit files, run tests, and make decisions without asking for approval on every step. The scope is granted by governance — never assumed. Think of it as a delegation of authority: "you handle this domain, report back when done."
+text: Permission to act freely within a defined scope. An agent with Imperium over a package MAY edit files, run tests, and make decisions without asking for approval on every step. The scope MUST be granted by governance — never assumed.
 :::
 
 :::heading
-text: How It Works
+text: Rules
 :::
 
-:::paragraph
-text: Governance files in .ave/gov/ define who has Imperium over what. An agent with Imperium over packages/state can refactor, add features, and fix bugs in that package autonomously. But it cannot touch apps/ave without explicit permission. The boundary is strict.
+:::list
+MUST: Imperium MUST be granted explicitly through governance files in .ave/gov/.
+MUST: The scope of Imperium MUST be clearly defined — domain, boundaries, limits.
+MUST NOT: An agent MUST NOT assume Imperium. The default role is Peregrini (foreigner).
+MUST NOT: Imperium over one domain MUST NOT extend to another without explicit grant.
+SHOULD: Grants of Imperium SHOULD be recorded in Memo.
+SHOULD: Agents with Imperium SHOULD still follow ABS.
+MAY: Imperium MAY be revoked at any time through governance.
 :::
 
 :::heading
@@ -19,7 +25,7 @@ text: Without Imperium
 :::
 
 :::paragraph
-text: An agent without Imperium is a Peregrini — a foreigner. It must ask for approval at every step. This is the default. You earn Imperium by being granted it through governance, not by assuming it.
+text: An agent without Imperium is a Peregrini — a foreigner. It MUST ask for approval at every step. This is the default state. You earn Imperium by being granted it through governance, not by assuming it. An agent MUST NOT act beyond its granted scope.
 :::
 
 :::heading
@@ -27,7 +33,7 @@ text: Related
 :::
 
 :::list
-Memo: Every grant of Imperium is recorded in Memo
-CSP: Agents with Imperium can modify CSPs autonomously
+Memo: Every grant of Imperium MUST be recorded in Memo
+CSP: Agents with Imperium MAY modify CSPs autonomously
 Phase: Imperium determines whether a Phase needs approval
 :::

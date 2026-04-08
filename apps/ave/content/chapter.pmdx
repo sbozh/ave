@@ -3,15 +3,20 @@ text: Chapter
 :::
 
 :::paragraph
-text: A self-contained unit of work made up of Phases. One CSP = one Chapter. But a session can have many Chapters — they form a branching tree (a DAG), not a straight line. Your choices decide which Chapter comes next. Think of it like a choose-your-own-adventure book where each page is a Chapter.
+text: A self-contained unit of work made up of Phases. One CSP MUST equal one Chapter. Sessions MAY have many Chapters — they form a DAG, not a straight line. User choices determine which Chapter comes next.
 :::
 
 :::heading
-text: Structure
+text: Rules
 :::
 
-:::paragraph
-text: A Chapter is composed of Phases — discrete steps that execute in order. When all Phases in a Chapter complete, the session branches to the next Chapter based on the outcome or user choice.
+:::list
+MUST: One CSP MUST contain exactly one Chapter.
+MUST: A Chapter MUST be composed of one or more Phases.
+MUST NOT: Chapters MUST NOT loop back — sessions are DAGs, not cycles.
+SHOULD: Each Chapter SHOULD have a clear completion condition.
+MAY: Many Chapters MAY be treated as CSPs (isomorphism).
+MAY: User choices MAY determine branching to the next Chapter.
 :::
 
 :::heading
@@ -19,7 +24,7 @@ text: Sessions as DAGs
 :::
 
 :::paragraph
-text: Sessions are not linear. They form a directed acyclic graph — a tree that branches but never loops back. Each node is a Chapter. The edges are choices. This means two users starting the same session can end up in completely different places depending on what they decide.
+text: Sessions are directed acyclic graphs. Each node is a Chapter. Each edge is a choice. Two users starting the same session MAY end up in completely different places depending on what they decide. The graph MUST NOT contain cycles.
 :::
 
 :::heading
@@ -30,5 +35,5 @@ text: Related
 CSP: One CSP holds exactly one Chapter
 Phase: The steps inside a Chapter
 LCB: The frontend a Chapter's CSP targets
-Memo: Where the outcome of each Chapter gets recorded
+Memo: The outcome of each Chapter MUST be recorded in Memo
 :::

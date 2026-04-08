@@ -3,15 +3,21 @@ text: Memo
 :::
 
 :::paragraph
-text: The empire's memory. A SQLite database that records every decision, every event, every fact. If it's not in Memo, it didn't happen — there is no other source of truth. Agents read Memo to understand history and write to it so future agents know what was done. It's append-only: you can add, but never rewrite the past.
+text: The empire's memory. A SQLite database that records every decision, every event, every fact. If it is not in Memo, it did not happen. There is no other source of truth.
 :::
 
 :::heading
-text: Why Append-Only
+text: Rules
 :::
 
-:::paragraph
-text: History is sacred. If an agent could rewrite Memo, you'd never know what actually happened. Append-only means every decision has a trail. If a decision was wrong, you add a new entry that supersedes it — the original stays as a record of what was believed at the time.
+:::list
+MUST: Agents MUST read Memo before planning any action.
+MUST: Agents MUST write to Memo after completing any action.
+MUST: Memo MUST be the single source of truth for all decisions.
+MUST NOT: Agents MUST NOT rewrite existing Memo entries. Memo is append-only.
+MUST NOT: Memo MUST NOT be used as a cache or scratch space.
+SHOULD: Superseded decisions SHOULD be marked SUPERSEDED, not deleted.
+MAY: Facts MAY have lifecycle status: ACTIVE, SUPERSEDED, REVOKED, TRANSIENT.
 :::
 
 :::heading
@@ -19,10 +25,18 @@ text: What Gets Stored
 :::
 
 :::list
-Decisions: What was decided and why
-Events: What happened during a session
-Facts: Atomic units of knowledge with lifecycle status (ACTIVE, SUPERSEDED, REVOKED)
-Conflicts: Detected mismatches between governance and reality
+Decisions: What was decided and why. MUST include justification.
+Events: What happened during a session. MUST include timestamp.
+Facts: Atomic units of knowledge. MUST have a lifecycle status.
+Conflicts: Detected mismatches between governance and reality. MUST be surfaced.
+:::
+
+:::heading
+text: Why Append-Only
+:::
+
+:::paragraph
+text: History is sacred. If an agent could rewrite Memo, you would never know what actually happened. Append-only means every decision has a trail. If a decision was wrong, you MUST add a new entry that supersedes it — the original MUST stay as a record of what was believed at the time.
 :::
 
 :::heading
@@ -30,7 +44,7 @@ text: Related
 :::
 
 :::list
-CSP: Agents check Memo before planning CSP mutations
-Phase: Each Phase may read from or write to Memo
-Imperium: Scope of autonomous action — recorded in Memo
+CSP: Agents MUST check Memo before planning CSP mutations
+Phase: Each Phase MAY read from or MUST write to Memo
+Imperium: Grants of Imperium MUST be recorded in Memo
 :::

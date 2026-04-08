@@ -3,26 +3,30 @@ text: Context Session Protocol (CSP)
 :::
 
 :::paragraph
-text: Think of CSP as a recipe card for your frontend. It doesn't build anything itself — it describes what should change. An agent reads the recipe, looks at the current state of your app (the LCB), and figures out what work needs to happen to make them match.
+text: CSP is a declarative context file that describes mutations to an LCB. It is a recipe — not a program. CSP is the authoritative mutation channel between agent intent and frontend reality.
 :::
 
-:::paragraph
-text: CSP sits between what agents want and what users see. Instead of agents editing UI directly, they write to a CSP. Other agents then plan and execute the actual changes.
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: All frontend mutations MUST flow through a CSP. Direct UI changes are prohibited.
+MUST: One CSP MUST contain exactly one Chapter. No more.
+MUST NOT: Agents MUST NOT modify an LCB without a corresponding CSP.
+SHOULD: Agents SHOULD validate the CSP against LCB actual state before applying.
+MAY: Many Chapters MAY be treated as CSPs (isomorphism).
 :::
 
 :::heading
 text: How It Works
 :::
 
-:::paragraph
-text: AVE connects to Claude Code through MCP tools. When a session starts, Claude reads the CSP and compares it against reality — the codebase, the docs, and what's stored in Memo. If something doesn't match, agents plan the work to fix it.
-:::
-
 :::list
-Load: Gather memory + the actual state of the LCB (code, docs, everything on disk)
-Validate: Compare what the CSP says should be true against what's actually there
-Plan: Multiple agents figure out what changes are needed
-Apply: Changes flow through the CSP into the LCB — the user sees the result
+Load: Agents MUST gather Memo + LCB actual state (code, docs, everything on disk).
+Validate: Agents MUST compare what the CSP declares against what exists.
+Plan: Multiple agents SHOULD coordinate to plan the required changes.
+Apply: Changes MUST flow through the CSP into the LCB — the user sees the result.
 :::
 
 :::heading
@@ -31,37 +35,37 @@ text: Key Concepts
 
 :::term
 name: CSP (Context Session Protocol)
-def: A file that describes what your frontend should look like. It's declarative — a recipe, not a program. One CSP holds one Chapter. Think of it as a commit message for intent: "this is what I want the app to become."
+def: A file that describes what your frontend MUST look like. It is declarative — a recipe, not a program. One CSP holds one Chapter. Think of it as a commit message for intent: "this is what I want the app to become."
 :::
 
 :::term
 name: LCB (Local Context Box)
-def: The frontend that belongs to a worktree. When you open AVE, what you see in the main area is an LCB. It can be anything — a dashboard, a game screen, a code editor, a docs page like this one. The CSP tells it what to show. Every worktree owns exactly one LCB.
+def: The frontend that belongs to a worktree. Every worktree MUST own exactly one LCB. It MAY be anything — a dashboard, a game screen, a code editor. The CSP tells it what to show.
 :::
 
 :::term
 name: Chapter
-def: A self-contained unit of work made up of Phases. One CSP = one Chapter. But a session can have many Chapters — they form a branching tree (a DAG), not a straight line. Your choices decide which Chapter comes next. Think of it like a choose-your-own-adventure book where each page is a Chapter.
+def: A self-contained unit of work made up of Phases. One CSP MUST equal one Chapter. Sessions MAY have many Chapters — they form a DAG, not a line. User choices determine branching.
 :::
 
 :::term
 name: Phase
-def: A single step inside a Chapter. Phases are the smallest unit of work — "load this file", "validate that rule", "apply this change." They combine into Chapters the way ingredients combine into a dish. Each Phase does one thing clearly.
+def: The smallest unit of work inside a Chapter. Each Phase MUST do one thing clearly. Phases combine into Chapters the way ingredients combine into a dish.
 :::
 
 :::term
 name: Memo
-def: The empire's memory. A SQLite database that records every decision, every event, every fact. If it's not in Memo, it didn't happen — there is no other source of truth. Agents read Memo to understand history and write to it so future agents know what was done. It's append-only: you can add, but never rewrite the past.
+def: The empire's memory. If it is not in Memo, it did not happen. Agents MUST read Memo before planning. Agents MUST write to Memo after acting. It is append-only — you MUST NOT rewrite the past.
 :::
 
 :::term
 name: Imperium
-def: Permission to act freely within a defined scope. An agent with Imperium over a package can edit files, run tests, and make decisions without asking for approval on every step. The scope is granted by governance — never assumed. Think of it as a delegation of authority: "you handle this domain, report back when done."
+def: Permission to act freely within a defined scope. Agents with Imperium MAY act without per-step approval. The scope MUST be granted by governance — never assumed.
 :::
 
 :::term
 name: PMDX
-def: The document format you're reading right now. AVE's own block-based syntax for rendering structured content. Each block has a type (heading, paragraph, term, note) and key-value fields. The same PMDX file can render as a web page, terminal output, or compact text for agent consumption. It replaces Markdown and MDX with something AST-first — no ambiguous parsing, no surprises.
+def: The document format you are reading right now. A block-based AST syntax. The same file MAY render as web, terminal, or agent-optimized text. It MUST parse unambiguously — no flavor differences.
 :::
 
 :::heading
@@ -69,9 +73,9 @@ text: How They Connect
 :::
 
 :::paragraph
-text: A session is a journey through Chapters. You start at one, make choices, and branch to the next — it's a DAG, not a list. Each Chapter is described by a CSP that targets an LCB. Agents read the CSP, check Memo for history, and execute Phases to make the LCB match. Everything that happens gets written back to Memo. Agents with Imperium can do this autonomously; others ask for approval at each step. And the docs, the UI, the context — it's all PMDX underneath.
+text: A session is a DAG of Chapters. Each Chapter is described by a CSP that targets an LCB. Agents MUST read Memo before planning. Agents MUST execute Phases to make the LCB match the CSP. Everything that happens MUST be written back to Memo. Agents with Imperium MAY do this autonomously; others MUST ask for approval at each step. The docs, the UI, the context — it is all PMDX underneath.
 :::
 
 :::note
-text: CSP is the authoritative mutation channel. Changes to what users see should flow through CSP — not be hardcoded by agents directly.
+text: CSP is the authoritative mutation channel. Changes MUST flow through CSP. Agents MUST NOT hardcode UI changes directly.
 :::

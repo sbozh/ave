@@ -3,7 +3,19 @@ text: Phase
 :::
 
 :::paragraph
-text: A single step inside a Chapter. Phases are the smallest unit of work — "load this file", "validate that rule", "apply this change." They combine into Chapters the way ingredients combine into a dish. Each Phase does one thing clearly.
+text: The smallest unit of work inside a Chapter. Each Phase MUST do one thing clearly. Phases combine into Chapters the way ingredients combine into a dish.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Each Phase MUST perform exactly one discrete action.
+MUST: Phases MUST execute in order within their Chapter.
+MUST NOT: A Phase MUST NOT perform side effects outside its declared scope.
+SHOULD: Phase results SHOULD be written to Memo.
+MAY: A Phase MAY read from Memo to inform its action.
 :::
 
 :::heading
@@ -11,10 +23,10 @@ text: Examples
 :::
 
 :::list
-Load: Read a governance file into memory
-Validate: Check a rule against the current codebase
-Plan: Decide what changes are needed
-Apply: Write the mutation to the LCB
+Load: Read a governance file into memory.
+Validate: Check a rule against the current codebase.
+Plan: Decide what changes are needed.
+Apply: Write the mutation to the LCB.
 :::
 
 :::heading
@@ -25,4 +37,5 @@ text: Related
 Chapter: Phases combine into Chapters
 CSP: The context file that Phases execute against
 LCB: Where Phase results become visible
+Memo: Phase outcomes MUST be recorded
 :::

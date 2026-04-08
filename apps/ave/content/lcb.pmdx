@@ -3,7 +3,20 @@ text: LCB (Local Context Box)
 :::
 
 :::paragraph
-text: The frontend that belongs to a worktree. When you open AVE, what you see in the main area is an LCB. It can be anything — a dashboard, a game screen, a code editor, a docs page like this one. The CSP tells it what to show. Every worktree owns exactly one LCB.
+text: The frontend that belongs to a worktree. Every worktree MUST own exactly one LCB. It MAY be anything — a dashboard, a game screen, a code editor, a docs page like this one. The CSP tells it what to show.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Every worktree MUST have exactly one LCB.
+MUST: The LCB MUST render what the CSP describes.
+MUST NOT: An LCB MUST NOT be modified directly by agents. All changes MUST flow through CSP.
+SHOULD: The default LCB SHOULD be apps/see.
+MAY: Any app MAY serve as an LCB — games, dashboards, editors.
+MAY: The main AVE app MAY iframe the LCB via session.see URL.
 :::
 
 :::heading
@@ -11,7 +24,7 @@ text: What Can Be an LCB
 :::
 
 :::paragraph
-text: Any app can be an LCB. The default one is apps/see — a simple viewer that renders whatever the worktree needs. But you could swap it for a game fight screen, a monitoring dashboard, or a rich code editor. The worktree owns its LCB. The main AVE app iframes it.
+text: The default LCB is apps/see — a simple viewer. But you MAY swap it for anything. The worktree owns its LCB. The main AVE app iframes it. The only requirement: it MUST respond to CSP mutations.
 :::
 
 :::heading

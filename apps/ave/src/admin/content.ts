@@ -5,6 +5,7 @@
 import { parse, field } from "@ave/pmdx";
 import type { PmdxDocument } from "@ave/pmdx";
 
+import absSource from "../../content/abs.pmdx?raw";
 import cspSource from "../../content/csp.pmdx?raw";
 import lcbSource from "../../content/lcb.pmdx?raw";
 import chapterSource from "../../content/chapter.pmdx?raw";
@@ -44,6 +45,7 @@ function loadPage(id: string, title: string, source: string): ContentPage {
 }
 
 export const pages: ContentPage[] = [
+  loadPage("abs", "ABS", absSource),
   loadPage("csp", "CSP", cspSource),
   loadPage("lcb", "LCB", lcbSource),
   loadPage("chapter", "Chapter", chapterSource),

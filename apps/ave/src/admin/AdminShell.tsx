@@ -5,11 +5,14 @@
  * All mutations go through dispatch(). The store is the mediator.
  */
 
-import { For, Show, onMount, onCleanup, type JSX, type ParentProps } from "solid-js";
+import { For, Show, createSignal, onMount, onCleanup, type JSX } from "solid-js";
 import { useAveState, useIframeUrl, dispatch } from "./useAveStore";
 import { initStore, startPolling } from "../store";
+import { Header } from "../components/Header";
+import { PageRouter } from "./PageRouter";
+import { pages } from "./content";
 
-export function AdminShell(props: ParentProps): JSX.Element {
+export function AdminShell(): JSX.Element {
   const state = useAveState();
   const iframeUrl = useIframeUrl();
   let stopPolling: (() => void) | undefined;
@@ -34,8 +37,8 @@ export function AdminShell(props: ParentProps): JSX.Element {
           <div class="sidebar-section">
             <div class="section-label">Avatars</div>
             <button
-              class={`tab-item ${state().activeTab === null ? "active" : ""}`}
-              onClick={() => dispatch({ type: "session:select", sessionId: null })}
+              class={`tab-item ${!state().activeTab && !state().activePage ? "active" : ""}`}
+              onClick={() => dispatch({ type: "page:navigate", pageId: null })}
             >
               <span class="tab-icon">&#9670;</span>
               <span class="tab-name">oKtavian</span>
@@ -62,6 +65,8 @@ export function AdminShell(props: ParentProps): JSX.Element {
             </For>
           </div>
 
+          <CodexSection activePage={state().activePage} />
+
           <div class="sidebar-section">
             <div class="section-label">
               Apollo
@@ -84,7 +89,14 @@ export function AdminShell(props: ParentProps): JSX.Element {
       <main class="admin-content">
         <Show
           when={iframeUrl()}
-          fallback={<div class="root-content">{props.children}</div>}
+          fallback={
+            <>
+              <Header />
+              <div class="admin-page-content">
+                <PageRouter />
+              </div>
+            </>
+          }
         >
           <iframe
             src={iframeUrl()!}
@@ -93,6 +105,65 @@ export function AdminShell(props: ParentProps): JSX.Element {
           />
         </Show>
       </main>
+    </div>
+  );
+}
+
+function CodexSection(props: { activePage: string | null }): JSX.Element {
+  const [expanded, setExpanded] = createSignal<Set<string>>(new Set());
+
+  function isExpanded(pageId: string) {
+    return expanded().has(pageId) || props.activePage === pageId;
+  }
+
+  function toggleExpand(e: MouseEvent, pageId: string) {
+    e.stopPropagation();
+    setExpanded(prev => {
+      const next = new Set(prev);
+      if (next.has(pageId)) next.delete(pageId);
+      else next.add(pageId);
+      return next;
+    });
+  }
+
+  function scrollTo(headingId: string) {
+    document.getElementById(headingId)?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  return (
+    <div class="sidebar-section">
+      <div class="section-label">Codex</div>
+      <For each={pages}>
+        {(page) => (
+          <div>
+            <div class="codex-row">
+              <button
+                class={`codex-arrow ${isExpanded(page.id) ? "open" : ""}`}
+                onClick={(e) => toggleExpand(e, page.id)}
+              >
+                &#9656;
+              </button>
+              <button
+                class={`tab-item ${props.activePage === page.id ? "active" : ""}`}
+                onClick={() => dispatch({ type: "page:navigate", pageId: page.id })}
+              >
+                <span class="tab-name">{page.title}</span>
+              </button>
+            </div>
+            <Show when={isExpanded(page.id)}>
+              <div class="codex-headings">
+                <For each={page.headings}>
+                  {(h) => (
+                    <button class="codex-heading" onClick={() => scrollTo(h.id)}>
+                      {h.text}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </Show>
+          </div>
+        )}
+      </For>
     </div>
   );
 }

@@ -193,14 +193,111 @@
 
 .admin-content {
   flex: 1;
-  position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: #0a0a0f;
 }
 
-.root-content {
-  width: 100%;
-  height: 100%;
+.admin-page-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid #27272a;
+  background: #111118;
+  flex-shrink: 0;
+}
+
+.admin-header-left,
+.admin-header-right {
+  width: 80px;
+}
+
+.admin-header-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-header-brand {
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #C9A84C;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.admin-header-back {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  color: #6b7280;
+  background: none;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+  padding: 0;
+}
+
+.admin-header-back:hover {
+  color: #C9A84C;
+}
+
+.admin-header-nav {
+  display: flex;
+  gap: 20px;
+}
+
+.admin-header-link {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 400;
+  color: #6b7280;
+  background: none;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+  padding: 0;
+}
+
+.admin-header-link:hover,
+.admin-header-link.active {
+  color: #C9A84C;
+}
+
+.admin-header-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  background: #0a0a0f;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s;
+}
+
+.admin-header-avatar:hover {
+  border-color: rgba(201, 168, 76, 0.5);
+}
+
+.admin-header-avatar-letter {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(201, 168, 76, 0.6);
 }
 
 .lcb-iframe {
@@ -350,4 +447,193 @@
 .greeting-link:hover {
   color: #C9A84C;
   text-decoration-color: rgba(201, 168, 76, 0.5);
+}
+
+/* ─── Codex (sidebar) ───────────────────────────────────────── */
+
+.codex-row {
+  display: flex;
+  align-items: center;
+}
+
+.codex-arrow {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  font-size: 8px;
+  color: #4b5563;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.12s, transform 0.15s;
+  flex-shrink: 0;
+}
+
+.codex-arrow:hover {
+  color: #C9A84C;
+}
+
+.codex-arrow.open {
+  transform: rotate(90deg);
+}
+
+.codex-row .tab-item {
+  flex: 1;
+}
+
+.codex-headings {
+  padding: 2px 0 6px;
+}
+
+.codex-heading {
+  display: block;
+  width: 100%;
+  padding: 3px 10px 3px 32px;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  color: #4b5563;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.12s;
+}
+
+.codex-heading:hover {
+  color: #C9A84C;
+}
+
+/* ─── Docs Layout ───────────────────────────────────────────── */
+
+.docs-layout {
+  display: flex;
+  height: 100%;
+}
+
+/* ─── Docs Sidebar ─── */
+
+.docs-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-right: 1px solid #27272a;
+  padding: 20px 0;
+  overflow-y: auto;
+}
+
+.docs-sidebar-header {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0 16px 12px;
+}
+
+.docs-sidebar-page {
+  margin-bottom: 2px;
+}
+
+.docs-sidebar-row {
+  display: flex;
+  align-items: center;
+}
+
+.docs-sidebar-arrow {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  font-size: 10px;
+  color: #4b5563;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.12s, transform 0.15s;
+  flex-shrink: 0;
+}
+
+.docs-sidebar-arrow:hover {
+  color: #C9A84C;
+}
+
+.docs-sidebar-arrow.open {
+  transform: rotate(90deg);
+}
+
+.docs-sidebar-link {
+  display: block;
+  flex: 1;
+  padding: 6px 12px 6px 4px;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  color: #9ca3af;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.12s, background 0.12s;
+}
+
+.docs-sidebar-link:hover {
+  color: #e5e7eb;
+  background: rgba(139, 92, 246, 0.06);
+}
+
+.docs-sidebar-link.active {
+  color: #C9A84C;
+  background: rgba(201, 168, 76, 0.06);
+}
+
+.docs-sidebar-headings {
+  padding: 4px 0 8px;
+}
+
+.docs-sidebar-heading {
+  display: block;
+  width: 100%;
+  padding: 3px 16px 3px 28px;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  color: #6b7280;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.12s;
+}
+
+.docs-sidebar-heading:hover {
+  color: #C9A84C;
+}
+
+/* ─── Docs Content ─── */
+
+.docs-content {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.docs-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 40px 32px 80px;
+}
+
+.docs-page-header {
+  margin-bottom: 32px;
+}
+
+.docs-page-label {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  color: #6b7280;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
 }

@@ -73,6 +73,13 @@ export interface SidebarToggleEvent {
   type: "sidebar:toggle";
 }
 
+// ─── Page events ────────────────────────────────────────────────
+
+export interface PageNavigateEvent {
+  type: "page:navigate";
+  pageId: string | null;
+}
+
 // ─── Union ──────────────────────────────────────────────────────
 
 export type AveEvent =
@@ -83,7 +90,8 @@ export type AveEvent =
   | ApolloNotifyEvent
   | ApolloDismissEvent
   | ApolloSyncEvent
-  | SidebarToggleEvent;
+  | SidebarToggleEvent
+  | PageNavigateEvent;
 
 export type AveEventType = AveEvent["type"];
 

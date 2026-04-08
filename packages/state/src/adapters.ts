@@ -21,6 +21,7 @@ import type { AveEvent } from "./events";
  */
 export interface StateSnapshot {
   activeTab: string | null;
+  activePage?: string | null;
   sessions: import("./events").LcbSession[];
   apollo: import("./events").ApolloNotification[];
   sidebarOpen: boolean;

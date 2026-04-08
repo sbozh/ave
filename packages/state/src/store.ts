@@ -41,6 +41,8 @@ import { NullPersistence, NullTransport } from "./adapters";
 export interface AveState {
   /** Currently selected tab — null = root (oKtavian scroll app). */
   activeTab: string | null;
+  /** Currently active page — null = greeting, string = page ID (e.g. "glossarium"). */
+  activePage: string | null;
   /** Registered LCB sessions. Each carries its own `see` URL. */
   sessions: LcbSession[];
   apollo: ApolloNotification[];
@@ -93,6 +95,7 @@ export class AveStore {
 
     this.state = {
       activeTab: null,
+      activePage: null,
       sessions: [],
       apollo: [],
       sidebarOpen: true,
@@ -110,6 +113,7 @@ export class AveStore {
 
   private hydrate(snapshot: StateSnapshot): void {
     this.state.activeTab = snapshot.activeTab ?? null;
+    this.state.activePage = snapshot.activePage ?? null;
     this.state.sessions = snapshot.sessions ?? [];
     this.state.apollo = snapshot.apollo ?? [];
     this.state.sidebarOpen = snapshot.sidebarOpen ?? true;
@@ -126,6 +130,7 @@ export class AveStore {
   snapshot(): StateSnapshot {
     return {
       activeTab: this.state.activeTab,
+      activePage: this.state.activePage,
       sessions: [...this.state.sessions],
       apollo: [...this.state.apollo],
       sidebarOpen: this.state.sidebarOpen,
@@ -194,6 +199,7 @@ export class AveStore {
 
       case "session:select": {
         this.state.activeTab = event.sessionId;
+        this.state.activePage = null;
         break;
       }
 
@@ -220,6 +226,12 @@ export class AveStore {
 
       case "sidebar:toggle": {
         this.state.sidebarOpen = !this.state.sidebarOpen;
+        break;
+      }
+
+      case "page:navigate": {
+        this.state.activePage = event.pageId;
+        this.state.activeTab = null;
         break;
       }
     }

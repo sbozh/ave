@@ -1,0 +1,36 @@
+:::heading
+text: Memo
+:::
+
+:::paragraph
+text: The empire's memory. A SQLite database that records every decision, every event, every fact. If it's not in Memo, it didn't happen — there is no other source of truth. Agents read Memo to understand history and write to it so future agents know what was done. It's append-only: you can add, but never rewrite the past.
+:::
+
+:::heading
+text: Why Append-Only
+:::
+
+:::paragraph
+text: History is sacred. If an agent could rewrite Memo, you'd never know what actually happened. Append-only means every decision has a trail. If a decision was wrong, you add a new entry that supersedes it — the original stays as a record of what was believed at the time.
+:::
+
+:::heading
+text: What Gets Stored
+:::
+
+:::list
+Decisions: What was decided and why
+Events: What happened during a session
+Facts: Atomic units of knowledge with lifecycle status (ACTIVE, SUPERSEDED, REVOKED)
+Conflicts: Detected mismatches between governance and reality
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+CSP: Agents check Memo before planning CSP mutations
+Phase: Each Phase may read from or write to Memo
+Imperium: Scope of autonomous action — recorded in Memo
+:::

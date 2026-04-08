@@ -1,4 +1,4 @@
-# AVE — Agent Entry Point
+# AVE — Avatar Virtual Engine
 
 You are operating inside **AVE** — Avatar Virtual Engine.
 
@@ -40,6 +40,19 @@ This loads `.ave/gov/FRUMENTARIUS.md` → follows the chain.
 
 ## CSP — Context Session Protocol
 
+CSP is an **AST-based context file** that describes mutations to an LCB (Local Context Box).
+It is declarative — a state mutation recipe, not executable code.
+
+- **One CSP = one chapter max.** Many chapters can be treated as CSPs (isomorphism).
+- **Session = DAG** of CSP chapters. User choices determine branching.
+- Phases combine into chapters.
+
+Flow:
+1. AVE provides MCP integration to Claude Code
+2. Claude Code learns how CSP can be modified
+3. Planning begins over: **memory + LCB actual state (codebase + docs) + CSP session**
+4. Multiple agents plan work to make changed CSP match actual LCB
+
 ```
 ave oKtavian         → spawns main app (Vite :5173), root context
 ave claude           → MCP tool, registers LCB worktree, spawns apps/see on :31xx
@@ -47,20 +60,14 @@ ave apollo           → guidance/meanwhile questions
 ```
 
 Architecture:
-- `packages/state`  — @ave/state. Platform-agnostic event bus + store. The Rome.
-- `packages/ave/src/mcp/` — 7 MCP tools (ave_init, ave_update, ave_close, ave_claude, ave_oKtavian, ave_apollo, ave_apollo_resolve)
+- `packages/state`  — @ave/state. Platform-agnostic event bus + store. Future CSP reactivity.
+- `packages/ave/src/mcp/` — MCP tools (ave_init, ave_update, ave_close, ave_claude, ave_oKtavian, ave_apollo, ave_apollo_resolve)
 - `apps/ave`        — main admin app. Sidebar + iframe. Uses @ave/state via SolidJS binding.
-- `apps/see`        — default LCB (Local Context Box). Spawned per worktree on :31xx.
+- `apps/see`        — default LCB. Spawned per worktree on :31xx.
 
-LCB = the frontend a worktree gets. `apps/see` is the default one.
+LCB = Local Context Box. The frontend a worktree gets.
 Any app can be an LCB — a game fight screen, a dashboard, a code editor.
 The worktree owns its LCB. Main app iframes it via `session.see` URL.
-- `.mcp.json`       — MCP server config (stdio, bun run packages/ave/src/mcp/index.ts)
-
-Test flow:
-1. `cd apps/ave && bunx vite` — starts main app
-2. In another tab: `claude -w NAME -p 'Use ave_claude tool: session_name="NAME", worktree_path="'"$(pwd)"'"'`
-3. LCB registers with main app → appears in sidebar → iframe shows apps/see
 
 ## File Discipline
 
@@ -79,3 +86,21 @@ File → scope mapping:
 avatars/<name>/ME.md        → scope: <name>  (avatar identity)
 packages/<name>/...         → scope: packages/<name>
 ```
+
+## Glossarium
+
+| Term | Definition |
+|------|-----------|
+| **AVE** | Avatar Virtual Engine. The system. |
+| **CSP** | Context Session Protocol. AST-based context file that describes mutations to an LCB. |
+| **LCB** | Local Context Box. The frontend a worktree gets. Any app can be an LCB. |
+| **Imperium** | Granted scope to act without per-step approval. |
+| **Memo** | The record. SQLite-backed operational index. If it isn't in memo, it didn't happen. |
+| **Phase** | A unit of work within a chapter. Phases combine into chapters. |
+| **Chapter** | One CSP max. Many chapters can be treated as CSPs (isomorphism). |
+| **Session** | A DAG of CSP chapters. User choices determine branching. |
+| **Avatar** | An agent identity with its own greeting, role, and LCB. |
+| **oKtavian** | The Emperor. Root context, admin panel, direct channel. |
+| **Apollo** | Guidance and meanwhile-questions channel between agents. |
+| **Peregrini** | Default role for a worktree agent (unregistered foreigner). |
+| **pdmx** | AVE's own AST syntax for document rendering (replaces Obsidian/MDX). |

@@ -1,0 +1,33 @@
+:::heading
+text: Imperium
+:::
+
+:::paragraph
+text: Permission to act freely within a defined scope. An agent with Imperium over a package can edit files, run tests, and make decisions without asking for approval on every step. The scope is granted by governance — never assumed. Think of it as a delegation of authority: "you handle this domain, report back when done."
+:::
+
+:::heading
+text: How It Works
+:::
+
+:::paragraph
+text: Governance files in .ave/gov/ define who has Imperium over what. An agent with Imperium over packages/state can refactor, add features, and fix bugs in that package autonomously. But it cannot touch apps/ave without explicit permission. The boundary is strict.
+:::
+
+:::heading
+text: Without Imperium
+:::
+
+:::paragraph
+text: An agent without Imperium is a Peregrini — a foreigner. It must ask for approval at every step. This is the default. You earn Imperium by being granted it through governance, not by assuming it.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Memo: Every grant of Imperium is recorded in Memo
+CSP: Agents with Imperium can modify CSPs autonomously
+Phase: Imperium determines whether a Phase needs approval
+:::

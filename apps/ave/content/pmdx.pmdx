@@ -1,0 +1,44 @@
+:::heading
+text: PMDX
+:::
+
+:::paragraph
+text: The document format you're reading right now. AVE's own block-based syntax for rendering structured content. Each block has a type (heading, paragraph, term, note) and key-value fields. The same PMDX file can render as a web page, terminal output, or compact text for agent consumption. It replaces Markdown and MDX with something AST-first — no ambiguous parsing, no surprises.
+:::
+
+:::heading
+text: Block Syntax
+:::
+
+:::paragraph
+text: Every PMDX block starts with :::type and ends with :::. Inside, each line is a key: value pair. That's it. No nested syntax, no inline surprises. The parser produces a flat array of typed blocks — easy to validate, easy to render, easy to transform.
+:::
+
+:::heading
+text: Output Modes
+:::
+
+:::list
+Web: Rendered as styled HTML — what you see on this page
+Terminal: Reconstructed as human-readable text blocks
+Claude: Minimal token-efficient format for agent context injection
+JSON: TypeBox-validated AST as structured data
+:::
+
+:::heading
+text: Why Not Markdown
+:::
+
+:::paragraph
+text: Markdown is ambiguous. Different parsers produce different ASTs from the same input. PMDX is AST-first — the syntax maps 1:1 to the structure. No edge cases, no flavor differences. What you write is exactly what you get.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+CSP: CSP files are PMDX documents
+LCB: PMDX renders inside the LCB as web content
+Memo: PMDX can serialize Memo entries for agent consumption
+:::

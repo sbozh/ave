@@ -1,0 +1,34 @@
+:::heading
+text: Chapter
+:::
+
+:::paragraph
+text: A self-contained unit of work made up of Phases. One CSP = one Chapter. But a session can have many Chapters — they form a branching tree (a DAG), not a straight line. Your choices decide which Chapter comes next. Think of it like a choose-your-own-adventure book where each page is a Chapter.
+:::
+
+:::heading
+text: Structure
+:::
+
+:::paragraph
+text: A Chapter is composed of Phases — discrete steps that execute in order. When all Phases in a Chapter complete, the session branches to the next Chapter based on the outcome or user choice.
+:::
+
+:::heading
+text: Sessions as DAGs
+:::
+
+:::paragraph
+text: Sessions are not linear. They form a directed acyclic graph — a tree that branches but never loops back. Each node is a Chapter. The edges are choices. This means two users starting the same session can end up in completely different places depending on what they decide.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+CSP: One CSP holds exactly one Chapter
+Phase: The steps inside a Chapter
+LCB: The frontend a Chapter's CSP targets
+Memo: Where the outcome of each Chapter gets recorded
+:::

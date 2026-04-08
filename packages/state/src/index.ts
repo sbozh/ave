@@ -27,6 +27,7 @@ export type {
   ApolloDismissEvent,
   ApolloSyncEvent,
   SidebarToggleEvent,
+  PageNavigateEvent,
 } from "./events";
 
 // Adapters

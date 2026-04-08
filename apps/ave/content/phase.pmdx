@@ -1,0 +1,28 @@
+:::heading
+text: Phase
+:::
+
+:::paragraph
+text: A single step inside a Chapter. Phases are the smallest unit of work — "load this file", "validate that rule", "apply this change." They combine into Chapters the way ingredients combine into a dish. Each Phase does one thing clearly.
+:::
+
+:::heading
+text: Examples
+:::
+
+:::list
+Load: Read a governance file into memory
+Validate: Check a rule against the current codebase
+Plan: Decide what changes are needed
+Apply: Write the mutation to the LCB
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Chapter: Phases combine into Chapters
+CSP: The context file that Phases execute against
+LCB: Where Phase results become visible
+:::

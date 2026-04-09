@@ -1,5 +1,5 @@
 /**
- * Content registry — declares all docs pages and extracts headings from PMDX.
+ * Content registry — declares all docs pages, grouped into sections.
  */
 
 import { parse, field } from "@ave/pmdx";
@@ -13,12 +13,20 @@ import phaseSource from "../../content/phase.pmdx?raw";
 import memoSource from "../../content/memo.pmdx?raw";
 import imperiumSource from "../../content/imperium.pmdx?raw";
 import pmdxSource from "../../content/pmdx.pmdx?raw";
+import lawsSource from "../../content/laws.pmdx?raw";
 
 export interface ContentPage {
   id: string;
   title: string;
+  section: string;
   doc: PmdxDocument;
   headings: ContentHeading[];
+}
+
+export interface ContentSection {
+  id: string;
+  label: string;
+  pages: ContentPage[];
 }
 
 export interface ContentHeading {
@@ -39,20 +47,26 @@ function extractHeadings(doc: PmdxDocument): ContentHeading[] {
     });
 }
 
-function loadPage(id: string, title: string, source: string): ContentPage {
+function loadPage(id: string, title: string, section: string, source: string): ContentPage {
   const doc = parse(source);
-  return { id, title, doc, headings: extractHeadings(doc) };
+  return { id, title, section, doc, headings: extractHeadings(doc) };
 }
 
 export const pages: ContentPage[] = [
-  loadPage("abs", "ABS", absSource),
-  loadPage("csp", "CSP", cspSource),
-  loadPage("lcb", "LCB", lcbSource),
-  loadPage("chapter", "Chapter", chapterSource),
-  loadPage("phase", "Phase", phaseSource),
-  loadPage("memo", "Memo", memoSource),
-  loadPage("imperium", "Imperium", imperiumSource),
-  loadPage("pmdx", "PMDX", pmdxSource),
+  loadPage("abs", "ABS", "codex", absSource),
+  loadPage("csp", "CSP", "codex", cspSource),
+  loadPage("lcb", "LCB", "codex", lcbSource),
+  loadPage("chapter", "Chapter", "codex", chapterSource),
+  loadPage("phase", "Phase", "codex", phaseSource),
+  loadPage("memo", "Memo", "codex", memoSource),
+  loadPage("imperium", "Imperium", "codex", imperiumSource),
+  loadPage("pmdx", "PMDX", "codex", pmdxSource),
+  loadPage("laws", "Laws", "laws", lawsSource),
+];
+
+export const sections: ContentSection[] = [
+  { id: "codex", label: "Codex", pages: pages.filter(p => p.section === "codex") },
+  { id: "laws", label: "Laws", pages: pages.filter(p => p.section === "laws") },
 ];
 
 export function getPage(id: string): ContentPage | undefined {

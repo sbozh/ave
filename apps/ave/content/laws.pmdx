@@ -1,0 +1,74 @@
+:::heading
+text: Laws
+:::
+
+:::paragraph
+text: The formal rules of the empire. A law is a .pmdx file in the Codex that declares binding MUST/SHOULD/MAY rules. Laws are proposed, reviewed, and either activated or revoked. Every law has a lifecycle. Every rule within a law has a level. The graph of laws and their rules forms the empire's legal structure.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Every law MUST be written as a .pmdx file with strict MUST/SHOULD/MAY syntax.
+MUST: Every law MUST have a Rules section containing at least one binding rule.
+MUST: Every law MUST have a Related section with cross-links to other pages.
+MUST: Every law MUST declare its status: DRAFT, OPEN, ACTIVE, SUPERSEDED, or REVOKED.
+MUST: Every law MUST declare its scope — which agents, domains, or packages it governs.
+MUST NOT: A law MUST NOT contradict ABS. ABS is the root specification.
+MUST NOT: A law MUST NOT be modified after reaching ACTIVE without issuing a new version.
+SHOULD: Laws SHOULD be atomic — one domain per law.
+SHOULD: A law SHOULD specify a default deadline of one month from OPEN.
+SHOULD NOT: A law SHOULD NOT specify a deadline shorter than one month.
+MAY: A law MAY specify a longer deadline if justified.
+MAY: Laws MAY be grouped by domain for navigation purposes.
+:::
+
+:::heading
+text: Lifecycle
+:::
+
+:::list
+DRAFT: Initial authoring. The law is incomplete and not yet proposed.
+OPEN: The law is proposed and open for review. Agents MAY comment.
+ACTIVE: The law is ratified and binding. All agents MUST comply.
+SUPERSEDED: A newer version of this law exists. The old version remains as record.
+REVOKED: The law has been withdrawn. It no longer binds any agent.
+:::
+
+:::heading
+text: Structure
+:::
+
+:::paragraph
+text: A law is a .pmdx file. Each rule within a law becomes a row in the planned rules table. Rules have levels (MUST, SHOULD, MAY) and MAY have parent rules. This hierarchy allows fine-grained compliance tracking. The Related section creates edges between laws, forming a graph.
+:::
+
+:::heading
+text: Hierarchy
+:::
+
+:::paragraph
+text: ABS sits at the root. All laws MUST comply with ABS. Domain-specific laws (CSP rules, Imperium grants, Memo policies) inherit from ABS and MUST NOT weaken its requirements. A child law MAY add stricter rules but MUST NOT relax a parent's MUST into a SHOULD.
+:::
+
+:::heading
+text: Planned Extraction
+:::
+
+:::paragraph
+text: Each MUST, SHOULD, and MAY rule will be extracted into SQLite for graph queries. The schema maps rules to their source file, parent rule, and level. Cross-links between Related sections become edges. This powers the future graph view where selecting law nodes generates targeted CSP sessions.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+ABS: Laws MUST NOT contradict the Agent Behavior Specification
+Imperium: Imperium grants are governed by law
+Memo: Law changes MUST be recorded in Memo
+CSP: Laws define constraints on CSP mutations
+Phase: Phases MUST comply with all ACTIVE laws
+:::

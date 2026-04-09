@@ -80,6 +80,7 @@
   gap: 6px;
 }
 
+
 .count-badge {
   font-size: 9px;
   background: #27272a;
@@ -449,63 +450,6 @@
   text-decoration-color: rgba(201, 168, 76, 0.5);
 }
 
-/* ─── Codex (sidebar) ───────────────────────────────────────── */
-
-.codex-row {
-  display: flex;
-  align-items: center;
-}
-
-.codex-arrow {
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 6px;
-  font-size: 8px;
-  color: #4b5563;
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: color 0.12s, transform 0.15s;
-  flex-shrink: 0;
-}
-
-.codex-arrow:hover {
-  color: #C9A84C;
-}
-
-.codex-arrow.open {
-  transform: rotate(90deg);
-}
-
-.codex-row .tab-item {
-  flex: 1;
-}
-
-.codex-headings {
-  padding: 2px 0 6px;
-}
-
-.codex-heading {
-  display: block;
-  width: 100%;
-  padding: 3px 10px 3px 32px;
-  font-family: "Inter", sans-serif;
-  font-size: 11px;
-  color: #4b5563;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.12s;
-}
-
-.codex-heading:hover {
-  color: #C9A84C;
-}
-
 /* ─── Docs Layout ───────────────────────────────────────────── */
 
 .docs-layout {
@@ -532,6 +476,58 @@
   text-transform: uppercase;
   padding: 0 16px 12px;
 }
+
+/* ─── Docs Sidebar Sections ─── */
+
+.docs-sidebar-section {
+  margin-bottom: 4px;
+}
+
+.docs-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 16px;
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.12s;
+}
+
+.docs-section-toggle:hover {
+  color: #C9A84C;
+}
+
+.docs-section-arrow {
+  font-size: 8px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.docs-section-arrow.open {
+  transform: rotate(90deg);
+}
+
+.docs-section-count {
+  font-size: 9px;
+  background: #27272a;
+  color: #4b5563;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-family: "Inter", sans-serif;
+  letter-spacing: 0;
+}
+
+/* ─── Docs Sidebar Pages ─── */
 
 .docs-sidebar-page {
   margin-bottom: 2px;

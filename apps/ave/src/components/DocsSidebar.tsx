@@ -1,19 +1,40 @@
 import { For, Show, type JSX, createSignal } from "solid-js";
 import { useAveState, dispatch } from "../admin/useAveStore";
-import { pages } from "../admin/content";
-import type { ContentPage } from "../admin/content";
+import { sections } from "../admin/content";
+import type { ContentSection, ContentPage } from "../admin/content";
 
 export function DocsSidebar(): JSX.Element {
-  const state = useAveState();
-  const [expanded, setExpanded] = createSignal<Set<string>>(new Set());
+  return (
+    <nav class="docs-sidebar">
+      <div class="docs-sidebar-header">Glossarium</div>
+      <For each={sections}>
+        {(section) => <SidebarSection section={section} />}
+      </For>
+    </nav>
+  );
+}
 
-  function isExpanded(pageId: string) {
-    return expanded().has(pageId) || state().activePage === pageId;
+function SidebarSection(props: { section: ContentSection }): JSX.Element {
+  const state = useAveState();
+  const activePage = () => state().activePage;
+  const hasActivePage = () => props.section.pages.some(p => p.id === activePage());
+  const [open, setOpen] = createSignal(false);
+  const isOpen = () => open() || hasActivePage();
+
+  const [expandedPages, setExpandedPages] = createSignal<Set<string>>(new Set());
+
+  function toggleSection(e: MouseEvent) {
+    e.stopPropagation();
+    setOpen(prev => !prev);
   }
 
-  function toggleExpand(e: MouseEvent, pageId: string) {
+  function isPageExpanded(pageId: string) {
+    return expandedPages().has(pageId) || activePage() === pageId;
+  }
+
+  function togglePage(e: MouseEvent, pageId: string) {
     e.stopPropagation();
-    setExpanded(prev => {
+    setExpandedPages(prev => {
       const next = new Set(prev);
       if (next.has(pageId)) next.delete(pageId);
       else next.add(pageId);
@@ -21,44 +42,40 @@ export function DocsSidebar(): JSX.Element {
     });
   }
 
-  function navigateTo(pageId: string) {
-    dispatch({ type: "page:navigate", pageId });
-  }
-
   function scrollTo(headingId: string) {
     document.getElementById(headingId)?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
-    <nav class="docs-sidebar">
-      <div class="docs-sidebar-header">Codex</div>
-      <For each={pages}>
-        {(page: ContentPage) => {
-          const isActive = () => state().activePage === page.id;
-          return (
+    <div class="docs-sidebar-section">
+      <button class="docs-section-toggle" onClick={toggleSection}>
+        <span class={`docs-section-arrow ${isOpen() ? "open" : ""}`}>&#9656;</span>
+        {props.section.label}
+        <span class="docs-section-count">{props.section.pages.length}</span>
+      </button>
+      <Show when={isOpen()}>
+        <For each={props.section.pages}>
+          {(page: ContentPage) => (
             <div class="docs-sidebar-page">
               <div class="docs-sidebar-row">
                 <button
-                  class={`docs-sidebar-arrow ${isExpanded(page.id) ? "open" : ""}`}
-                  onClick={(e) => toggleExpand(e, page.id)}
+                  class={`docs-sidebar-arrow ${isPageExpanded(page.id) ? "open" : ""}`}
+                  onClick={(e) => togglePage(e, page.id)}
                 >
                   &#9656;
                 </button>
                 <button
-                  class={`docs-sidebar-link ${isActive() ? "active" : ""}`}
-                  onClick={() => navigateTo(page.id)}
+                  class={`docs-sidebar-link ${activePage() === page.id ? "active" : ""}`}
+                  onClick={() => dispatch({ type: "page:navigate", pageId: page.id })}
                 >
                   {page.title}
                 </button>
               </div>
-              <Show when={isExpanded(page.id)}>
+              <Show when={isPageExpanded(page.id)}>
                 <div class="docs-sidebar-headings">
                   <For each={page.headings}>
                     {(h) => (
-                      <button
-                        class="docs-sidebar-heading"
-                        onClick={() => scrollTo(h.id)}
-                      >
+                      <button class="docs-sidebar-heading" onClick={() => scrollTo(h.id)}>
                         {h.text}
                       </button>
                     )}
@@ -66,9 +83,9 @@ export function DocsSidebar(): JSX.Element {
                 </div>
               </Show>
             </div>
-          );
-        }}
-      </For>
-    </nav>
+          )}
+        </For>
+      </Show>
+    </div>
   );
 }

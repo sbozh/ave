@@ -70,6 +70,9 @@ async function pollApollo(): Promise<void> {
 
 export async function initStore(): Promise<void> {
   await store.init();
+  // Hydrate activePage from hash on initial load
+  const hash = window.location.hash.replace(/^#\/?/, "");
+  if (hash) store.dispatch({ type: "page:navigate", pageId: hash });
   pollSessions();
   pollApollo();
 }
@@ -77,4 +80,34 @@ export async function initStore(): Promise<void> {
 export function startPolling(intervalMs = 3000): () => void {
   const id = setInterval(() => { pollSessions(); pollApollo(); }, intervalMs);
   return () => clearInterval(id);
+}
+
+// ─── Hash-based routing ────────────────────────────────────────
+
+/** Sync URL hash ↔ activePage. Returns cleanup function. */
+export function syncHash(): () => void {
+  // Update hash when state changes
+  const unsub = store.on("page:navigate", (event) => {
+    const target = event.pageId ? `#/${event.pageId}` : "";
+    if (window.location.hash !== target) {
+      if (target) window.history.pushState(null, "", target);
+      else window.history.pushState(null, "", window.location.pathname);
+    }
+  });
+
+  // Update state when hash changes (back/forward buttons)
+  function onHashChange() {
+    const hash = window.location.hash.replace(/^#\/?/, "");
+    const current = store.getState().activePage;
+    const pageId = hash || null;
+    if (pageId !== current) {
+      store.dispatch({ type: "page:navigate", pageId });
+    }
+  }
+
+  window.addEventListener("hashchange", onHashChange);
+  return () => {
+    unsub();
+    window.removeEventListener("hashchange", onHashChange);
+  };
 }

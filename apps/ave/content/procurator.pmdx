@@ -1,0 +1,38 @@
+:::heading
+text: Procurator
+:::
+
+:::paragraph
+text: The territory governor. Planned role for per-directory governance. A Procurator would set context rules for its directory by holding a PROCURATOR.md file that declares who governs, what rules apply, and how the territory connects to the root chain. This role is not yet implemented.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: When built, a Procurator MUST govern only its declared directory scope.
+MUST: PROCURATOR.md MUST NOT override root governance — it extends within its scope.
+MUST NOT: A Procurator MUST NOT act outside its territory.
+SHOULD: A Procurator SHOULD be able to create and validate Laws for its territory.
+MAY: A Procurator MAY delegate within its scope via Imperium grants.
+:::
+
+:::heading
+text: Status
+:::
+
+:::paragraph
+text: Not built. No code reads or creates PROCURATOR.md. No file named PROCURATOR.md exists on disk. Territory-level governance is planned — today, all governance is flat in .ave/gov/. The concept is documented in the original HIERARCHY.md but has no runtime representation.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Hierarchy: Procurator is a planned title in the hierarchy
+Laws: Procurators would create and validate Laws within their territory
+Imperium: A Procurator would act within granted Imperium
+oKtavian: oKtavian is the fallback governor when no Procurator exists
+:::

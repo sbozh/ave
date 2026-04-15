@@ -1,0 +1,36 @@
+:::heading
+text: Praefectus
+:::
+
+:::paragraph
+text: The administrative prefect. Feature-scoped authority for documentation, contract management, and thread coordination. A Praefectus would own the documentation lifecycle for a feature — tracking contracts, recording decisions, managing threads. This role is not yet implemented.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: When built, a Praefectus MUST operate within its declared feature scope.
+MUST NOT: A Praefectus MUST NOT modify code outside its documentation domain.
+SHOULD: A Praefectus SHOULD maintain contract records for its feature.
+MAY: A Praefectus MAY coordinate threads across agents working on the same feature.
+:::
+
+:::heading
+text: Status
+:::
+
+:::paragraph
+text: Not built. No runtime representation. The concept maps to a documentation and contract management role — the agent responsible for keeping records straight within a feature boundary.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Hierarchy: Praefectus is a planned title in the hierarchy
+Memo: A Praefectus would be a heavy Memo writer — documenting contracts and decisions
+Laws: A Praefectus would reference Laws when validating contracts
+:::

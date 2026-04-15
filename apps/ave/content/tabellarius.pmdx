@@ -1,0 +1,36 @@
+:::heading
+text: Tabellarius
+:::
+
+:::paragraph
+text: The courier. Cross-scope messenger that validates contract formats and routes output between territories. A Tabellarius would be the glue between scoped agents — ensuring that what one agent produces meets the format another expects. This role is not yet implemented.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: When built, a Tabellarius MUST validate output format before routing it.
+MUST NOT: A Tabellarius MUST NOT modify the content it routes — only validate and deliver.
+SHOULD: A Tabellarius SHOULD reject malformed output with actionable error messages.
+MAY: A Tabellarius MAY operate across territory boundaries without Imperium for delivery purposes.
+:::
+
+:::heading
+text: Status
+:::
+
+:::paragraph
+text: Not built. No runtime representation. The concept maps to a validation and routing layer — ensuring contract compliance between agents. Today, there is no cross-agent output validation.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Hierarchy: Tabellarius is a planned title in the hierarchy
+Speculator: A Tabellarius would validate what Speculator reports
+Procurator: A Tabellarius routes output to and from Procurator territories
+:::

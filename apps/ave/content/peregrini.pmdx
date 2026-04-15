@@ -1,0 +1,41 @@
+:::heading
+text: Peregrini
+:::
+
+:::paragraph
+text: Class 0. The foreigner. Default state for any avatar that has not been assigned a class. A peregrini has no change authority, no identity, and no scope. It is the starting point — every avatar begins here until promoted through governance.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Any avatar without an explicit class MUST be treated as Peregrini (0).
+MUST: A peregrini MUST ask for approval before any action.
+MUST NOT: A peregrini MUST NOT change any other avatar.
+MUST NOT: A peregrini MUST NOT modify governance files.
+SHOULD: A peregrini SHOULD identify itself as class 0 when reporting.
+MAY: A peregrini MAY be promoted to Citizen (A) or higher through governance.
+:::
+
+:::heading
+text: Runtime
+:::
+
+:::list
+Role value: undefined (defaults to "peregrini" in ave_context).
+Created by: Any session without explicit class assignment.
+No enforcement: The class is informational today. No code blocks peregrini from acting.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Classes: Peregrini is class 0 in the gradation system
+Avatar: Every unregistered avatar defaults to Peregrini
+Session: Sessions without a role are operated by a Peregrini avatar
+Imperium: A peregrini has no Imperium — it MUST ask at every step
+:::

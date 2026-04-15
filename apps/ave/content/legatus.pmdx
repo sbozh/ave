@@ -1,0 +1,37 @@
+:::heading
+text: Legatus
+:::
+
+:::paragraph
+text: The military commander. Task-scoped authority for quick decisions. A Legatus would receive delegated authority to execute within a defined scope without waiting for approval on each step. This role is not yet implemented.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: When built, a Legatus MUST operate only within its delegated task scope.
+MUST NOT: A Legatus MUST NOT exceed its delegated authority.
+SHOULD: A Legatus SHOULD report outcomes to the delegating authority.
+MAY: A Legatus MAY make quick decisions within scope without per-step approval.
+:::
+
+:::heading
+text: Status
+:::
+
+:::paragraph
+text: Not built. No runtime representation. The concept maps to task-level Imperium — an agent granted authority over a specific task rather than a territory. When the role system matures, Legatus would be the title for agents executing bounded, time-sensitive work.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Hierarchy: Legatus is a planned title in the hierarchy
+Imperium: Legatus authority is a form of task-scoped Imperium
+Phase: A Legatus would execute Phases within its delegated scope
+oKtavian: oKtavian or a Procurator delegates to a Legatus
+:::

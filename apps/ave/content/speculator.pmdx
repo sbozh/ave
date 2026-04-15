@@ -1,0 +1,52 @@
+:::heading
+text: Speculator
+:::
+
+:::paragraph
+text: The scout. Reconnaissance, mapping, scanning, reporting. Not a runtime role — Speculator is the name for the reconnaissance log format. SPECULATOR.md in .ave/gov/ contains structured entries that the cowork pipeline validates and ingests as facts into Memo.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: SPECULATOR.md entries MUST have required fields: Scout, Finding, Decision, Stored.
+MUST: Entry dates MUST be monotonically increasing.
+MUST: Valid entries MUST be converted to facts via entryToFact() and stored in Memo.
+MUST NOT: Malformed entries MUST NOT be ingested — they are rejected by validation.
+SHOULD: Entries SHOULD record what was scanned, what was found, and what was decided.
+MAY: Entries MAY include additional context beyond the required fields.
+:::
+
+:::heading
+text: Entry Format
+:::
+
+:::list
+Scout: Who or what performed the reconnaissance.
+Finding: What was discovered.
+Decision: What was decided based on the finding.
+Stored: Date the entry was recorded. MUST be monotonically increasing.
+:::
+
+:::heading
+text: Runtime
+:::
+
+:::list
+File: .ave/gov/SPECULATOR.md — the reconnaissance log.
+Validation: Strict format checking in the cowork pipeline. Rejects entries missing required fields or with non-monotonic dates.
+Ingestion: Valid entries become ACTIVE facts in Memo via storeFact().
+Mismatch detection: After ingestion, the pipeline scans external docs for contradictions with SPECULATOR decisions.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Frumentarius: Speculator is read as part of the FRUMENTARIUS governance chain
+Memo: Valid entries are stored as facts in Memo, mismatches as conflicts
+Hierarchy: Speculator is a title in the hierarchy — currently a file format, not a runtime role
+:::

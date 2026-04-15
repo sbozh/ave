@@ -1,0 +1,54 @@
+:::heading
+text: Frumentarius
+:::
+
+:::paragraph
+text: The grain supply officer. Root supply agent of the empire. Not a runtime role — Frumentarius is the name for the governance chain itself. FRUMENTARIUS.md in .ave/gov/ is the entry point that defines the reading order for all governance files. The cowork pipeline follows this chain to load context.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: The cowork pipeline MUST read governance in FRUMENTARIUS chain order.
+MUST: FRUMENTARIUS.md MUST be the first file read in the governance chain.
+MUST: The chain order MUST be: FRUMENTARIUS.md, ME.md, CONTRACT.md, HIERARCHY.md, SPECULATOR.md, REQUEST.md.
+MUST NOT: The chain order MUST NOT be modified without updating the cowork pipeline code.
+SHOULD: FRUMENTARIUS.md SHOULD declare what it supplies and in what order.
+MAY: The chain MAY be extended with new files if the pipeline is updated to match.
+:::
+
+:::heading
+text: Chain
+:::
+
+:::list
+1: FRUMENTARIUS.md — root supply directive.
+2: ME.md — imperial will (oKtavian's identity and principles).
+3: CONTRACT.md — operating model (agent behavioral constraints).
+4: HIERARCHY.md — role definitions and philosophy.
+5: SPECULATOR.md — reconnaissance log (validated entries become facts).
+6: REQUEST.md — ABS v1.0 (behavioral specification).
+:::
+
+:::heading
+text: Runtime
+:::
+
+:::list
+Implementation: Hardcoded chain order in cowork.ts and preview.ts.
+Pipeline: Read files, validate SPECULATOR format, ingest facts to Memo, detect mismatches with external docs, assemble governance context.
+Not a session role: No agent runs as "frumentarius". The name describes the supply mechanism.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Speculator: SPECULATOR.md entries are validated and ingested by the Frumentarius chain
+Memo: Governance facts from the chain are stored in Memo
+Hierarchy: Frumentarius defines the reading order for the governance hierarchy
+ABS: REQUEST.md (ABS) is the last file in the chain
+:::

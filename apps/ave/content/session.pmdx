@@ -1,0 +1,63 @@
+:::heading
+text: Session
+:::
+
+:::paragraph
+text: A session is a running agent context. It starts when ave_init creates a SQLite database, an HTTP server, and a session.env file. Every session has an ID, a name, a port, and an optional role. Sessions are the runtime unit of AVE — without a session, an agent has no state, no memo, and no identity.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Every session MUST be created through ave_init, ave_claude, or ave_oKtavian.
+MUST: Every session MUST have a SQLite database at .ave/dbs/{name}/session.db.
+MUST: Every session MUST have an HTTP server on its assigned port.
+MUST: Session events MUST be logged to the session_events table (type, status, summary).
+MUST NOT: A session MUST NOT share its database with another session.
+SHOULD: Sessions SHOULD detect interrupted predecessors on startup.
+MAY: A session MAY have a role field. If unset, the agent is peregrini.
+:::
+
+:::heading
+text: Lifecycle
+:::
+
+:::list
+init: ave_init creates the DB, starts the server, writes session.env. Event type: init.
+update: ave_update logs progress events. Event type: update.
+close: ave_close terminates the session and kills the process if a pid was provided. Event type: close.
+interrupted: Detected on next init when a previous session did not close cleanly. Event type: interrupted.
+:::
+
+:::heading
+text: What Gets Created
+:::
+
+:::list
+SQLite DB: .ave/dbs/{name}/session.db — tables: sessions, session_events.
+HTTP server: Serves /me, /context, /events on the assigned port.
+session.env: SESSION_ID, TAB_PORT, DB_PATH, TAB_READY, STATUS.
+:::
+
+:::heading
+text: Session Types
+:::
+
+:::list
+ave_oKtavian: Root session. Role: emperor. Spawns the main admin app on :5173.
+ave_claude: Worktree session. Role: peregrini (default). Spawns an LCB frontend on :31xx. Registers with main AVE.
+ave_init: Generic session. No LCB spawn, no role assignment.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Memo: Sessions read from and write to Memo for governance context
+LCB: Each worktree session spawns an LCB frontend
+Hierarchy: The session role field maps to a title in the hierarchy
+Phase: Phases execute within a session context
+:::

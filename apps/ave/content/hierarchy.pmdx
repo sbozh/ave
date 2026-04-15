@@ -1,0 +1,64 @@
+:::heading
+text: Hierarchy
+:::
+
+:::note
+text: Status: ACTIVE. Author: oKtavian. Established: 2026-02-23. Scope: Empire-wide.
+:::
+
+:::heading
+text: Philosophy
+:::
+
+:::paragraph
+text: Every directory in AVE is a territory. Every territory can have governance. The Roman hierarchy maps AI agent roles to classical Roman offices. Today, governance lives in .ave/gov/ as static files read by the cowork pipeline. The role system assigns names to agent scopes — oKtavian (emperor, root authority) and peregrini (default, unregistered foreigner). Territory-level governance (per-directory rules) is planned but not yet built.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Every agent MUST read .ave/gov/ governance files before planning actions.
+MUST: The cowork pipeline MUST read governance in FRUMENTARIUS chain order.
+MUST NOT: An agent MUST NOT act outside its declared scope without Imperium.
+SHOULD: Role assignments SHOULD be explicit and documented.
+SHOULD: Governance changes SHOULD be recorded in Memo.
+MAY: New titles MAY be added as avatar registration matures.
+:::
+
+:::heading
+text: Titles
+:::
+
+:::paragraph
+text: Titles are governance roles — they describe what an agent does in the system (supply, scout, govern, execute). Each title has its own page. Frumentarius and Speculator name governance file formats with runtime code. Procurator, Legatus, Praefectus, and Tabellarius are planned. Titles are orthogonal to avatar classes — a Procurator could be any class.
+:::
+
+:::heading
+text: What Is Not Built
+:::
+
+:::list
+Territory governance: No code checks for PROCURATOR.md in directories. Governance is flat (.ave/gov/ only).
+Role enforcement: The role field exists on sessions but nothing validates permissions based on it.
+Avatar registration: The @ave/avatar package defines an interface but nothing loads avatars from disk.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Frumentarius: The governance chain entry point
+Speculator: The reconnaissance log format
+Procurator: Planned territory governor
+Legatus: Planned task-scoped commander
+Praefectus: Planned feature-scoped prefect
+Tabellarius: Planned cross-scope messenger
+Avatar: Titles are orthogonal to avatar classes
+Classes: A title describes function — a class describes authority
+ABS: Hierarchy operates under and MUST NOT contradict ABS
+Imperium: Titles define who MAY receive Imperium grants
+Memo: Governance facts and conflicts are stored in Memo
+:::

@@ -1,0 +1,71 @@
+:::heading
+text: Classes
+:::
+
+:::paragraph
+text: Avatar classes are a gradation of authority. The class determines what an avatar can change and what can change it. Higher classes have authority over lower classes. Changes flow downward with consent. Nothing flows upward without a request.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Every avatar MUST be assigned exactly one class.
+MUST: A higher-class avatar MUST obtain agreement from a lower-class avatar before applying changes to it.
+MUST: S+ class MUST be immutable — no avatar can change it.
+MUST: S+ MAY submit requests to S, but S is not obligated to accept without review.
+MUST NOT: A lower class MUST NOT change a higher class.
+MUST NOT: An avatar MUST NOT operate above its class authority.
+SHOULD: Class assignment SHOULD be explicit in the avatar's identity.
+MAY: An avatar MAY be promoted to a higher class through governance.
+:::
+
+:::heading
+text: Gradation
+:::
+
+:::list
+0 — Peregrini: No class. Foreigner. Default state. No change authority.
+A — Citizen: Basic member of the empire. Can operate within its own scope.
+B — Businessman: Citizen with the ability to trade — exchange context, output, and resources across scopes.
+C — Senator: Governs policy within a domain. Can change A and B class avatars (with agreement).
+S — Emperor: Supreme authority within the avatar system. Can change C, B, A classes (with agreement). Can process requests from S+.
+S+ — High-entity: The system itself. Claude Code, the runtime, the coded layer. Immutable. Can submit requests to S but cannot be changed by any avatar.
+:::
+
+:::heading
+text: Change Flow
+:::
+
+:::list
+S+ to S: S+ submits a request. S reviews and applies. S+ cannot force.
+S to C: S submits changes. C must agree. S can change how C operates.
+C to B: C submits changes. B must agree. C can change how B operates.
+C to A: C submits changes. A must agree.
+B to A: B submits changes within trade scope. A must agree.
+A to A: Peers. No authority over each other.
+Any to higher: Blocked. A cannot change C. C cannot change S. S cannot change S+.
+:::
+
+:::heading
+text: Examples
+:::
+
+:::list
+oKtavian (Emperor): Can process change requests from Claude Code. Can change how Senators operate.
+Claude Code (High-entity): The runtime. Immutable. Submits requests to Emperor but cannot be changed.
+marc (Senator): Can change Citizens and Businessmen within its domain. Cannot change Emperor.
+An unregistered agent (Peregrini): No authority. Must be promoted to act.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Avatar: Classes are assigned to avatars — every avatar has exactly one class
+Peregrini: The default class (0) — no authority, no identity
+Imperium: Imperium grants operate within class boundaries
+Hierarchy: Governance roles are orthogonal to class — a Procurator could be any class
+:::

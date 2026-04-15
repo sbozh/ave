@@ -1,0 +1,41 @@
+:::heading
+text: Avatar
+:::
+
+:::paragraph
+text: An avatar is an agent identity. It has a name, a class, a greeting, a role, and an LCB. The class determines what the avatar can change and what can change it. Avatars are the runtime actors of the empire — every session is operated by an avatar, every action is taken by an avatar, every change is authored by an avatar.
+:::
+
+:::heading
+text: Rules
+:::
+
+:::list
+MUST: Every avatar MUST have a name and a class.
+MUST: An avatar MUST operate within the authority granted by its class.
+MUST: Changes to an avatar MUST come from an equal or higher class.
+MUST: Changes from a higher class to a lower class MUST be agreed by the target avatar.
+MUST NOT: A lower-class avatar MUST NOT change a higher-class avatar.
+MUST NOT: An S+ avatar MUST NOT be changed by any avatar — it is coded.
+SHOULD: An avatar SHOULD have a ME.md identity file in avatars/{name}/.
+MAY: An avatar MAY have its own LCB frontend.
+:::
+
+:::heading
+text: Change Authority
+:::
+
+:::paragraph
+text: Class determines who can change whom. A higher class can submit changes to a lower class, but the lower class must agree. An S+ entity (like Claude Code) can submit requests to an S avatar (Emperor), but nothing can change S+ — it is coded into the system. An Emperor can change how a Senator works, but a Senator cannot change an Emperor. This is the constitutional principle of the empire. The class is an attribute stored in the avatar's identity — not part of its name.
+:::
+
+:::heading
+text: Related
+:::
+
+:::list
+Classes: The class gradation system that governs avatar authority
+Session: Every session is operated by an avatar
+Hierarchy: Hierarchy defines governance roles — classes define change authority
+Imperium: Imperium is a grant within a class scope, not a class itself
+:::

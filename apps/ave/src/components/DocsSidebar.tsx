@@ -1,16 +1,36 @@
+/**
+ * Glossarium sidebar tree — recursive folder/page rendering.
+ * Designed to live inside the main sidebar as a top-level tab.
+ */
+
 import { For, Show, type JSX, createSignal } from "solid-js";
 import { useAveState, dispatch } from "../admin/useAveStore";
 import { useGlossarium } from "../glossarium/context";
 import type { ContentTreeEntry, ContentFolder, ContentLeaf } from "../glossarium/types";
 
-export function DocsSidebar(): JSX.Element {
+/** Top-level Glossarium section for the main sidebar. */
+export function GlossariumTab(): JSX.Element {
+  const state = useAveState();
   const { tree } = useGlossarium();
+  const hasActivePage = () => state().activePage != null;
+  const [open, setOpen] = createSignal(false);
+  const isOpen = () => open() || hasActivePage();
+
+  function toggle(e: MouseEvent) {
+    e.stopPropagation();
+    setOpen(prev => !prev);
+  }
 
   return (
-    <nav class="docs-sidebar">
-      <div class="docs-sidebar-header">Glossarium</div>
-      <SidebarTree entries={tree} depth={0} />
-    </nav>
+    <div class="sidebar-section">
+      <button class="section-label section-toggle" onClick={toggle}>
+        <span class={`section-arrow ${isOpen() ? "open" : ""}`}>&#9656;</span>
+        Glossarium
+      </button>
+      <Show when={isOpen()}>
+        <SidebarTree entries={tree} depth={0} />
+      </Show>
+    </div>
   );
 }
 
@@ -39,16 +59,18 @@ function SidebarFolder(props: { folder: ContentFolder; depth: number }): JSX.Ele
     setOpen(prev => !prev);
   }
 
+  const indent = () => 10 + props.depth * 12;
+
   return (
-    <div class="docs-sidebar-section">
+    <div>
       <button
-        class="docs-section-toggle"
-        style={{ "padding-left": `${16 + props.depth * 12}px` }}
+        class="sidebar-folder-toggle"
+        style={{ "padding-left": `${indent()}px` }}
         onClick={toggle}
       >
-        <span class={`docs-section-arrow ${isOpen() ? "open" : ""}`}>&#9656;</span>
-        {props.folder.label}
-        <span class="docs-section-count">{countPages(props.folder)}</span>
+        <span class={`sidebar-folder-arrow ${isOpen() ? "open" : ""}`}>&#9656;</span>
+        <span class="sidebar-folder-label">{props.folder.label}</span>
+        <span class="sidebar-folder-count">{countPages(props.folder)}</span>
       </button>
       <Show when={isOpen()}>
         <SidebarTree entries={props.folder.children} depth={props.depth + 1} />
@@ -73,27 +95,29 @@ function SidebarLeaf(props: { leaf: ContentLeaf; depth: number }): JSX.Element {
     document.getElementById(headingId)?.scrollIntoView({ behavior: "smooth" });
   }
 
+  const indent = () => 10 + props.depth * 12;
+
   return (
-    <div class="docs-sidebar-page">
-      <div class="docs-sidebar-row" style={{ "padding-left": `${props.depth * 12}px` }}>
+    <div>
+      <div class="sidebar-leaf-row" style={{ "padding-left": `${indent()}px` }}>
         <button
-          class={`docs-sidebar-arrow ${showHeadings() ? "open" : ""}`}
+          class={`sidebar-leaf-arrow ${showHeadings() ? "open" : ""}`}
           onClick={toggleHeadings}
         >
           &#9656;
         </button>
         <button
-          class={`docs-sidebar-link ${isActive() ? "active" : ""}`}
+          class={`tab-item ${isActive() ? "active" : ""}`}
           onClick={() => dispatch({ type: "page:navigate", pageId: props.leaf.id })}
         >
-          {props.leaf.label}
+          <span class="tab-name">{props.leaf.label}</span>
         </button>
       </div>
       <Show when={showHeadings()}>
-        <div class="docs-sidebar-headings" style={{ "padding-left": `${props.depth * 12}px` }}>
+        <div class="sidebar-leaf-headings" style={{ "padding-left": `${indent() + 20}px` }}>
           <For each={props.leaf.headings}>
             {(h) => (
-              <button class="docs-sidebar-heading" onClick={() => scrollTo(h.id)}>
+              <button class="sidebar-leaf-heading" onClick={() => scrollTo(h.id)}>
                 {h.text}
               </button>
             )}

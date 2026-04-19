@@ -10,6 +10,7 @@ import { useAveState, useIframeUrl, dispatch } from "./useAveStore";
 import { initStore, startPolling, syncHash } from "../store";
 import { Header } from "../components/Header";
 import { PageRouter } from "./PageRouter";
+import { GlossariumTab } from "../components/DocsSidebar";
 
 export function AdminShell(): JSX.Element {
   const state = useAveState();
@@ -65,6 +66,8 @@ export function AdminShell(): JSX.Element {
               )}
             </For>
           </div>
+
+          <GlossariumTab />
 
           <div class="sidebar-section">
             <div class="section-label">

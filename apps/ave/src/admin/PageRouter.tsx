@@ -1,11 +1,12 @@
 import { type JSX, createMemo } from "solid-js";
 import { useAveState } from "./useAveStore";
-import { getPage } from "./content";
+import { useGlossarium } from "../glossarium/context";
 import { Greeting } from "./Greeting";
 import { PmdxPage } from "../components/PmdxPage";
 
 export function PageRouter(): JSX.Element {
   const state = useAveState();
+  const { getPage } = useGlossarium();
   const page = createMemo(() => {
     const id = state().activePage;
     return id ? getPage(id) ?? null : null;
@@ -14,7 +15,7 @@ export function PageRouter(): JSX.Element {
   return (
     <>
       {page()
-        ? <PmdxPage title={page()!.title} doc={page()!.doc} />
+        ? <PmdxPage title={page()!.label} doc={page()!.doc} />
         : <Greeting />
       }
     </>

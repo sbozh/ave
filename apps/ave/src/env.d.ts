@@ -10,6 +10,11 @@ declare module "*.mdx?raw" {
   export default content;
 }
 
+declare module "*.pmdx?raw" {
+  const content: string;
+  export default content;
+}
+
 declare module "@scrolls/*" {
   const content: string;
   export default content;

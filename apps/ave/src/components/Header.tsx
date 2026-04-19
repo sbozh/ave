@@ -22,8 +22,8 @@ export function Header(): JSX.Element {
 
       <nav class="admin-header-nav">
         <button
-          class={`admin-header-link ${state().activePage === "csp" ? "active" : ""}`}
-          onClick={() => dispatch({ type: "page:navigate", pageId: "csp" })}
+          class={`admin-header-link ${state().activePage?.startsWith("codex/") ? "active" : ""}`}
+          onClick={() => dispatch({ type: "page:navigate", pageId: "codex/abs" })}
         >
           Glossarium
         </button>

@@ -1,45 +1,72 @@
 import { For, Show, type JSX, createSignal } from "solid-js";
 import { useAveState, dispatch } from "../admin/useAveStore";
-import { sections } from "../admin/content";
-import type { ContentSection, ContentPage } from "../admin/content";
+import { useGlossarium } from "../glossarium/context";
+import type { ContentTreeEntry, ContentFolder, ContentLeaf } from "../glossarium/types";
 
 export function DocsSidebar(): JSX.Element {
+  const { tree } = useGlossarium();
+
   return (
     <nav class="docs-sidebar">
       <div class="docs-sidebar-header">Glossarium</div>
-      <For each={sections}>
-        {(section) => <SidebarSection section={section} />}
-      </For>
+      <SidebarTree entries={tree} depth={0} />
     </nav>
   );
 }
 
-function SidebarSection(props: { section: ContentSection }): JSX.Element {
+function SidebarTree(props: { entries: ContentTreeEntry[]; depth: number }): JSX.Element {
+  return (
+    <For each={props.entries}>
+      {(entry) =>
+        entry.kind === "folder"
+          ? <SidebarFolder folder={entry} depth={props.depth} />
+          : <SidebarLeaf leaf={entry} depth={props.depth} />
+      }
+    </For>
+  );
+}
+
+function SidebarFolder(props: { folder: ContentFolder; depth: number }): JSX.Element {
   const state = useAveState();
   const activePage = () => state().activePage;
-  const hasActivePage = () => props.section.pages.some(p => p.id === activePage());
+  const prefix = () => props.folder.id + "/";
+  const containsActive = () => activePage()?.startsWith(prefix()) ?? false;
   const [open, setOpen] = createSignal(false);
-  const isOpen = () => open() || hasActivePage();
+  const isOpen = () => open() || containsActive();
 
-  const [expandedPages, setExpandedPages] = createSignal<Set<string>>(new Set());
-
-  function toggleSection(e: MouseEvent) {
+  function toggle(e: MouseEvent) {
     e.stopPropagation();
     setOpen(prev => !prev);
   }
 
-  function isPageExpanded(pageId: string) {
-    return expandedPages().has(pageId) || activePage() === pageId;
-  }
+  return (
+    <div class="docs-sidebar-section">
+      <button
+        class="docs-section-toggle"
+        style={{ "padding-left": `${16 + props.depth * 12}px` }}
+        onClick={toggle}
+      >
+        <span class={`docs-section-arrow ${isOpen() ? "open" : ""}`}>&#9656;</span>
+        {props.folder.label}
+        <span class="docs-section-count">{countPages(props.folder)}</span>
+      </button>
+      <Show when={isOpen()}>
+        <SidebarTree entries={props.folder.children} depth={props.depth + 1} />
+      </Show>
+    </div>
+  );
+}
 
-  function togglePage(e: MouseEvent, pageId: string) {
+function SidebarLeaf(props: { leaf: ContentLeaf; depth: number }): JSX.Element {
+  const state = useAveState();
+  const activePage = () => state().activePage;
+  const isActive = () => activePage() === props.leaf.id;
+  const [expanded, setExpanded] = createSignal(false);
+  const showHeadings = () => expanded() || isActive();
+
+  function toggleHeadings(e: MouseEvent) {
     e.stopPropagation();
-    setExpandedPages(prev => {
-      const next = new Set(prev);
-      if (next.has(pageId)) next.delete(pageId);
-      else next.add(pageId);
-      return next;
-    });
+    setExpanded(prev => !prev);
   }
 
   function scrollTo(headingId: string) {
@@ -47,45 +74,41 @@ function SidebarSection(props: { section: ContentSection }): JSX.Element {
   }
 
   return (
-    <div class="docs-sidebar-section">
-      <button class="docs-section-toggle" onClick={toggleSection}>
-        <span class={`docs-section-arrow ${isOpen() ? "open" : ""}`}>&#9656;</span>
-        {props.section.label}
-        <span class="docs-section-count">{props.section.pages.length}</span>
-      </button>
-      <Show when={isOpen()}>
-        <For each={props.section.pages}>
-          {(page: ContentPage) => (
-            <div class="docs-sidebar-page">
-              <div class="docs-sidebar-row">
-                <button
-                  class={`docs-sidebar-arrow ${isPageExpanded(page.id) ? "open" : ""}`}
-                  onClick={(e) => togglePage(e, page.id)}
-                >
-                  &#9656;
-                </button>
-                <button
-                  class={`docs-sidebar-link ${activePage() === page.id ? "active" : ""}`}
-                  onClick={() => dispatch({ type: "page:navigate", pageId: page.id })}
-                >
-                  {page.title}
-                </button>
-              </div>
-              <Show when={isPageExpanded(page.id)}>
-                <div class="docs-sidebar-headings">
-                  <For each={page.headings}>
-                    {(h) => (
-                      <button class="docs-sidebar-heading" onClick={() => scrollTo(h.id)}>
-                        {h.text}
-                      </button>
-                    )}
-                  </For>
-                </div>
-              </Show>
-            </div>
-          )}
-        </For>
+    <div class="docs-sidebar-page">
+      <div class="docs-sidebar-row" style={{ "padding-left": `${props.depth * 12}px` }}>
+        <button
+          class={`docs-sidebar-arrow ${showHeadings() ? "open" : ""}`}
+          onClick={toggleHeadings}
+        >
+          &#9656;
+        </button>
+        <button
+          class={`docs-sidebar-link ${isActive() ? "active" : ""}`}
+          onClick={() => dispatch({ type: "page:navigate", pageId: props.leaf.id })}
+        >
+          {props.leaf.label}
+        </button>
+      </div>
+      <Show when={showHeadings()}>
+        <div class="docs-sidebar-headings" style={{ "padding-left": `${props.depth * 12}px` }}>
+          <For each={props.leaf.headings}>
+            {(h) => (
+              <button class="docs-sidebar-heading" onClick={() => scrollTo(h.id)}>
+                {h.text}
+              </button>
+            )}
+          </For>
+        </div>
       </Show>
     </div>
   );
+}
+
+function countPages(folder: ContentFolder): number {
+  let count = 0;
+  for (const child of folder.children) {
+    if (child.kind === "page") count++;
+    else count += countPages(child);
+  }
+  return count;
 }

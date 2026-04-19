@@ -1,7 +1,7 @@
-import { type JSX, For } from "solid-js";
+import { type JSX, For, Show } from "solid-js";
 import type { PmdxDocument, PmdxBlock } from "@ave/pmdx";
 import { field } from "@ave/pmdx";
-import { getPage } from "../admin/content";
+import { useGlossarium } from "../glossarium/context";
 import { dispatch } from "../admin/useAveStore";
 
 /**
@@ -20,22 +20,22 @@ export function PmdxWeb(props: { doc: PmdxDocument }): JSX.Element {
 
 /** Render a list key as a link if it matches a content page. */
 function ListKey(props: { text: string }): JSX.Element {
-  const pageId = props.text.toLowerCase();
-  const page = getPage(pageId);
-
-  if (page) {
-    return (
-      <button
-        class="text-gold/90 font-cinzel text-xs tracking-wider hover:text-gold cursor-pointer bg-transparent border-none p-0 underline decoration-gold/25 underline-offset-2 hover:decoration-gold/50 transition-colors"
-        onClick={() => dispatch({ type: "page:navigate", pageId })}
-      >
-        {props.text}
-      </button>
-    );
-  }
+  const { resolveByName } = useGlossarium();
+  const pageId = () => resolveByName(props.text);
 
   return (
-    <span class="text-gold/90 font-cinzel text-xs tracking-wider">{props.text}</span>
+    <Show when={pageId()} fallback={
+      <span class="text-gold/90 font-cinzel text-xs tracking-wider">{props.text}</span>
+    }>
+      {(id) => (
+        <button
+          class="text-gold/90 font-cinzel text-xs tracking-wider hover:text-gold cursor-pointer bg-transparent border-none p-0 underline decoration-gold/25 underline-offset-2 hover:decoration-gold/50 transition-colors"
+          onClick={() => dispatch({ type: "page:navigate", pageId: id() })}
+        >
+          {props.text}
+        </button>
+      )}
+    </Show>
   );
 }
 

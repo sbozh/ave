@@ -15,7 +15,7 @@ export function PageRouter(): JSX.Element {
   return (
     <>
       {page()
-        ? <PmdxPage title={page()!.label} doc={page()!.doc} />
+        ? <PmdxPage title={page()!.label} doc={page()!.doc} pageId={page()!.id} />
         : <Greeting />
       }
     </>

@@ -332,7 +332,9 @@
 
 .admin-page-content {
   flex: 1;
-  overflow-y: auto;
+  overflow: hidden;
+  display: flex;
+  min-height: 0;
 }
 
 /* ─── Header ────────────────────────────────────────────────── */
@@ -441,6 +443,7 @@
 /* ─── Greeting Screen ───────────────────────────────────────── */
 
 .greeting {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -582,10 +585,108 @@
 
 /* ─── Docs Content ─── */
 
+.docs-layout {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .docs-content {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
   scroll-behavior: smooth;
+}
+
+/* ─── Debug Sidebar ────────────────────────────────────────── */
+
+.debug-sidebar {
+  width: 420px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0d0d14;
+  border-left: 1px solid #27272a;
+  overflow: hidden;
+}
+
+.debug-sidebar-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #27272a;
+  background: #111118;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.debug-sidebar-title {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: #C9A84C;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.debug-sidebar-pageid {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: #4b5563;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.debug-sidebar-tabs {
+  display: flex;
+  border-bottom: 1px solid #27272a;
+  background: #0f0f17;
+  flex-shrink: 0;
+}
+
+.debug-tab {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  background: none;
+  border: none;
+  padding: 9px 16px;
+  cursor: pointer;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.debug-tab:hover {
+  color: #C9A84C;
+  background: rgba(201, 168, 76, 0.04);
+}
+
+.debug-tab.active {
+  color: #C9A84C;
+  border-bottom-color: #C9A84C;
+}
+
+.debug-sidebar-body {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+.debug-json {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #9ca3af;
+  white-space: pre;
+  tab-size: 2;
 }
 
 .docs-page {

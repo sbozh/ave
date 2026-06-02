@@ -1,0 +1,24 @@
+{
+  "name": "@ave/chronos",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "zod": "^3.23.0",
+    "@ave/state": "workspace:*"
+  },
+  "devDependencies": {
+    "@ave/typescript-config": "workspace:*",
+    "bun-types": "latest"
+  }
+}

@@ -8,6 +8,7 @@ import { Command } from "commander";
 import { cowork } from "./cowork";
 import { previewCowork } from "./preview";
 import { memoCommand } from "@ave/memo/cli";
+import { chronosCommand } from "@ave/chronos/cli";
 
 const program = new Command();
 
@@ -50,6 +51,9 @@ memoCommand
     const result = previewCowork(!opts.quiet);
     if (opts.quiet) console.log(JSON.stringify(result));
   });
+
+// --- chronos command (owned by @ave/chronos) ---
+program.addCommand(chronosCommand);
 
 // Future commands registered here by avatars
 // program.command("see")...

@@ -17,7 +17,8 @@
     "@modelcontextprotocol/sdk": "1.11.4",
     "zod": "^3.23.0",
     "@ave/memo": "workspace:*",
-    "@ave/avatar": "workspace:*"
+    "@ave/avatar": "workspace:*",
+    "@ave/chronos": "workspace:*"
   },
   "devDependencies": {
     "@ave/typescript-config": "workspace:*",

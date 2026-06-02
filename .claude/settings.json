@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ave": {
+      "command": "bun",
+      "args": ["run", "packages/ave/src/mcp/index.ts"]
+    }
+  }
+}

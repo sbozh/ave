@@ -19,6 +19,26 @@ ave claude "load governance"
 
 This loads `.ave/gov/FRUMENTARIUS.md` → follows the chain.
 
+## Setup (first clone)
+
+After cloning the repo, run once:
+
+```
+./scripts/setup.sh
+```
+
+It checks out the `vaults/tabularium` submodule on `main`, runs `bun install`, and
+clones the local Quartz preview scaffold (`.ave/quartz/`, gitignored). Re-running is
+safe and idempotent. After setup, the vault loop is:
+
+```
+edit vaults/tabularium/*.md
+  → ave tabularium commit -m "…"   → ave tabularium push
+      → the vault repo's GitHub Action redeploys to Cloudflare Pages (Basic Auth)
+```
+
+Full detail: `docs/tabularium.md`.
+
 ## Governance Chain
 
 ```

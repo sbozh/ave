@@ -18,6 +18,7 @@ import {
   findInterruptedSessions,
 } from "./session-db";
 import { startHttpServer, setTabState, pushEvent, findLcbPort, spawnLcbVite, notifyMainAve } from "./http";
+import { registerTabulariumTools } from "@ave/tabularium/mcp";
 import { writeFileSync } from "fs";
 import { join } from "path";
 import type { ActiveSession, LcbSession, MeanwhileQuestion, SessionEventRow } from "./types";
@@ -28,6 +29,9 @@ const lcbSessions = new Map<string, LcbSession>();
 const meanwhileQuestions = new Map<string, MeanwhileQuestion>();
 
 export function registerTools(server: McpServer, projectRoot: string): void {
+  // ---- tabularium vault tools (owned by @ave/tabularium) ----
+  registerTabulariumTools(server, projectRoot);
+
   // ---- ave_init ----
   server.tool(
     "ave_init",

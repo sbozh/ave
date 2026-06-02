@@ -9,6 +9,7 @@ import { cowork } from "./cowork";
 import { previewCowork } from "./preview";
 import { memoCommand } from "@ave/memo/cli";
 import { chronosCommand } from "@ave/chronos/cli";
+import { tabulariumCommand } from "@ave/tabularium/cli";
 
 const program = new Command();
 
@@ -54,6 +55,9 @@ memoCommand
 
 // --- chronos command (owned by @ave/chronos) ---
 program.addCommand(chronosCommand);
+
+// --- tabularium command (owned by @ave/tabularium) ---
+program.addCommand(tabulariumCommand);
 
 // Future commands registered here by avatars
 // program.command("see")...

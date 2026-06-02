@@ -1,0 +1,4 @@
+[submodule "vaults/tabularium"]
+	path = vaults/tabularium
+	url = git@github.com:sbozh/tabularium-business.git
+	branch = main

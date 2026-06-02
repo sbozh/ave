@@ -10,6 +10,7 @@ bun.lock
 # AVE runtime
 .ave/memo.db
 .ave/dbs/
+.ave/quartz/
 
 # IDE
 .idea/
